@@ -1,0 +1,55 @@
+# Texts for addons.thunderbird.net
+
+Kept here so that anyone can correct them. The store does not accept external links in the description.
+
+- Name: Nítido for Thunderbird
+- Category: Appearance / Message and news reading
+- License: MPL-2.0
+- Privacy policy: the text of `PRIVACY.md`
+
+## English
+
+**Summary:** A modern interface for your mail: whole conversations, search that understands you, snoozed messages and scheduled sending, with a Windows 11 look.
+
+**Description:**
+
+Nítido changes how you read and answer mail in Thunderbird. Your accounts, folders and settings stay exactly as they are, and one button brings the classic view back.
+
+- Whole conversations, with what you sent and what you received together.
+- "To reply" and "Waiting for reply", so nothing is forgotten.
+- Search inside messages and attachment names. Write "invoices from irene last month" and it understands.
+- Snooze a message, send later, undo a sending, or be reminded when nobody answers.
+- Quick replies with the name of the recipient.
+- Every action in one menu that you can search, and full keyboard use.
+- Light and dark. English, Spanish, German, French, Portuguese and Italian.
+
+Privacy: Nítido collects nothing and connects to no server of its own. For fast search it keeps a copy of the text of your messages in your Thunderbird profile, which you can turn off. Scheduled messages leave only while Thunderbird is open.
+
+Good to know: calendar, contacts and account settings open in the classic view. The classic window shows for a moment when Thunderbird starts. Nítido is not affiliated with Mozilla or Thunderbird.
+
+## Español
+
+**Resumen:** Una interfaz moderna para tu correo: conversaciones completas, un buscador que te entiende, correos pospuestos y envíos programados, con aspecto de Windows 11.
+
+**Descripción:**
+
+Nítido cambia la forma de leer y responder correos en Thunderbird. Tus cuentas, carpetas y ajustes quedan tal como están, y un botón te devuelve a la vista clásica.
+
+- Conversaciones completas, con lo que enviaste y lo que recibiste en un solo lugar.
+- «Por responder» y «Esperando respuesta», para que nada se olvide.
+- Búsqueda dentro de los correos y en los nombres de los adjuntos. Escribe «facturas de irene el mes pasado» y lo entiende.
+- Pospón un correo, prográmalo para después, deshaz un envío o recibe un aviso si nadie responde.
+- Respuestas rápidas con el nombre de quien recibe.
+- Todas las acciones en un menú con buscador, y uso completo con el teclado.
+- Claro y oscuro. Español, inglés, alemán, francés, portugués e italiano.
+
+Privacidad: Nítido no recopila nada ni se conecta a ningún servidor propio. Para buscar rápido guarda una copia del texto de tus correos en tu perfil de Thunderbird, y puedes desactivarlo. Los correos programados salen solo si Thunderbird está abierto.
+
+Conviene saber: el calendario, los contactos y los ajustes de cuentas se abren en la vista clásica. La ventana clásica aparece un momento al abrir Thunderbird. Nítido no está afiliado a Mozilla ni a Thunderbird.
+
+## Notes for reviewers
+
+- No Experiments, no libraries, no build step: the package is the content of `src/`. `icons.js` holds paths of Fluent UI System Icons (MIT), written by `tools/icons.py`.
+- No account or service is needed to test. Any mail account in Thunderbird works.
+- `compose.send` sends scheduled messages at the time the user chose. `compose.save` keeps them as drafts until then. `messagesDelete` moves mail to the trash and removes the draft of a scheduled message once it was sent.
+- HTML mail is shown in a sandboxed iframe with a Content Security Policy that blocks scripts and, until the user allows them, remote images.

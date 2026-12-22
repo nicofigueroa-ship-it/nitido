@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Una bandeja de entrada sobria para Thunderbird: conversaciones, respuestas pendientes y panel de lectura."
+  },
+  "sendLater": {
+    "message": "Programar envío o recordar seguimiento"
+  }
+}

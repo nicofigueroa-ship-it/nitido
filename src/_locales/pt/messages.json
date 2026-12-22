@@ -1,0 +1,8 @@
+{
+  "description": {
+    "message": "Uma caixa de entrada sóbria para o Thunderbird: conversas, respostas pendentes e painel de leitura."
+  },
+  "sendLater": {
+    "message": "Enviar mais tarde ou lembrar de cobrar"
+  }
+}
