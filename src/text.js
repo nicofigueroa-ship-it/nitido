@@ -1,4 +1,4 @@
-// Turns mail bodies into plain text and back. Shared by the main page and the panel in the compose window.
+// Turns mail bodies into plain text and back.
 function htmlToText(html, gap) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   doc.querySelectorAll("style, script, title, blockquote[type=cite], .moz-cite-prefix, .gmail_quote").forEach(e => e.remove());

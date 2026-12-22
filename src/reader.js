@@ -253,8 +253,6 @@ function renderReader() {
         $(
           "div",
           {},
-          iconButton("snippet", T.q.title, () => openSnippets(text, c.last.mine ? c.last.to[0] : c.last.from)),
-          $("div", { class: "gap" }),
           others ? $("button", { class: "plain", onclick: () => act.reply(c, true, text.value) }, T.replyAll) : null,
           $("button", { class: "primary", onclick: () => act.reply(c, false, text.value) }, T.continue)
         )

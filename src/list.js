@@ -235,13 +235,13 @@ const showPreview = (el, text) =>
   el.replaceChildren(...(state.query && state.found ? marked(excerpt(text, state.found.words)) : [text.slice(0, 200)]));
 function row(c) {
   const shownId = (state.results && state.hits.get(c.id)) || c.last.id;
-  const snippet = $("div", { class: "snippet", "data-id": shownId }, "\u00a0");
+  const preview = $("div", { class: "preview", "data-id": shownId }, "\u00a0");
   const chasing = c.back === "followUp" && !state.results;
   if (chasing) {
-    snippet.textContent = T.l.noAnswer(daysAgo(c.asked));
-    snippet.classList.add("chase");
-  } else if (previews.has(shownId)) showPreview(snippet, previews.get(shownId));
-  else watcher.observe(snippet);
+    preview.textContent = T.l.noAnswer(daysAgo(c.asked));
+    preview.classList.add("chase");
+  } else if (previews.has(shownId)) showPreview(preview, previews.get(shownId));
+  else watcher.observe(preview);
   const pending = !state.folder && !state.results && (state.view === "toReply" || state.view === "waiting");
   const stop = fn => e => {
     e.stopPropagation();
@@ -273,7 +273,7 @@ function row(c) {
     check,
     $("div", { class: "who" }, ...marked(people(c)), c.messages.length > 1 ? $("i", {}, `  ${c.messages.length}`) : null),
     $("div", { class: "subject" }, ...marked(c.messages.at(0).subject || T.noSubject)),
-    snippet,
+    preview,
     $("div", { class: "star" }, c.flagged ? icon("flagOn") : null),
     $(
       "div",

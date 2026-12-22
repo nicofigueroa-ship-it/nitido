@@ -2,10 +2,10 @@
 import json, re, sys, pathlib
 names = dict(menu="navigation", inbox="mail_inbox", reply="arrow_reply", replyAll="arrow_reply_all", forward="arrow_forward",
   archive="archive", remove="delete", flag="star", unread="mail_unread", read="mail_read", search="search", compose="compose",
-  send="send", waiting="clock", auto="alert", folder="folder", drafts="drafts", pane="panel_right", done="checkmark",
-  attach="attach", native="open", back="arrow_left", junk="mail_prohibited", chevron="chevron_down", image="image_off", window="window_new", settings="settings", classic="arrow_undo", more="more_horizontal", move="folder_arrow_right",
+  send="send", waiting="clock", folder="folder", drafts="drafts", pane="panel_right", done="checkmark",
+  attach="attach", back="arrow_left", junk="mail_prohibited", chevron="chevron_down", image="image_off", window="window_new", settings="settings", classic="arrow_undo", more="more_horizontal", move="folder_arrow_right",
   print="print", save="arrow_download", calendar="calendar_ltr", contacts="people", tasks="task_list_square_ltr", wrench="wrench", keyboard="keyboard",
-  snippet="text_quote", edit="edit", add="add", filter="filter",
+  filter="filter",
   sync="arrow_sync", later="calendar_clock", snooze="snooze", sendLater="send_clock",
   selectAll="select_all_on", allRead="mail_read_multiple")
 out = {}

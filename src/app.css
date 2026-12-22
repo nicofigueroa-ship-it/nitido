@@ -546,7 +546,7 @@ mark {
   border-radius: 4px;
   padding: 8px 12px 8px 36px;
   min-height: 64px;
-  grid-template: "who date" 20px "subject star" 20px "snippet snippet" auto / minmax(0, 1fr) auto;
+  grid-template: "who date" 20px "subject star" 20px "preview preview" auto / minmax(0, 1fr) auto;
   column-gap: 8px;
   margin-bottom: 1px;
 }
@@ -588,8 +588,8 @@ mark {
 .subject {
   grid-area: subject;
 }
-.snippet {
-  grid-area: snippet;
+.preview {
+  grid-area: preview;
   font-size: 12px;
   line-height: 18px;
   color: var(--soft);
@@ -649,7 +649,7 @@ mark {
 
 /* Without the reading pane the list becomes one line per conversation. */
 .single .row {
-  grid-template: "who subject snippet star date" 24px / 220px minmax(120px, auto) minmax(0, 1fr) 20px 88px;
+  grid-template: "who subject preview star date" 24px / 220px minmax(120px, auto) minmax(0, 1fr) 20px 88px;
   column-gap: 12px;
   min-height: 40px;
   padding-block: 8px;
@@ -658,7 +658,7 @@ mark {
 .single .date {
   text-align: right;
 }
-.single .snippet {
+.single .preview {
   font-size: 14px;
 }
 .single .subject {
@@ -894,13 +894,13 @@ mark {
     display: none;
   }
   .single .row {
-    grid-template: "who date" 20px "subject star" 20px "snippet snippet" auto / minmax(0, 1fr) auto;
+    grid-template: "who date" 20px "subject star" 20px "preview preview" auto / minmax(0, 1fr) auto;
     min-height: 64px;
   }
   .single .subject {
     max-width: none;
   }
-  .single .snippet {
+  .single .preview {
     font-size: 12px;
   }
   .thread {
@@ -921,7 +921,7 @@ mark {
   vertical-align: -2px;
   margin-right: 4px;
 }
-.snippet.chase {
+.preview.chase {
   color: var(--accent);
   font-weight: 600;
 }
@@ -1049,48 +1049,4 @@ mark {
 }
 .invite .plain {
   margin: 0;
-}
-.line {
-  display: flex;
-  align-items: center;
-}
-.line .option-row {
-  flex: 1;
-  min-width: 0;
-}
-.option-row .one {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.form label {
-  display: block;
-  margin-bottom: 12px;
-  font-weight: 600;
-}
-.form input,
-.form textarea {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-  padding: 6px 10px;
-  font-weight: 400;
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  resize: vertical;
-}
-.form .hint {
-  padding: 0;
-}
-.form .actions {
-  gap: 8px;
-}
-.form .plain,
-.form .primary {
-  margin: 0;
-}
-.quick .gap,
-.form .gap {
-  flex: 1;
 }

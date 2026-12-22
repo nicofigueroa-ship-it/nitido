@@ -1,17 +1,5 @@
 STRINGS.es = {
   unsubscribe: "Darse de baja de esta lista",
-  q: {
-    title: "Respuestas rápidas",
-    none: "Guarda aquí los textos que escribes seguido. {nombre} se cambia por el nombre de quien recibe el correo.",
-    save: "Guardar lo escrito como respuesta rápida",
-    create: "Nueva respuesta rápida",
-    name: "Nombre",
-    text: "Texto",
-    ok: "Guardar",
-    edit: "Editar",
-    del: "Eliminar",
-    deleted: "Respuesta rápida eliminada"
-  },
   v: {
     add: "Agregar a un calendario",
     info: "Abre la invitación en Thunderbird para aceptarla y elegir el calendario",

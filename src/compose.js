@@ -37,17 +37,6 @@
       )
     );
   draw();
-  // Quick replies go above what is already written, where a reply starts.
-  const { snippets = [] } = await messenger.storage.local.get("snippets");
-  const insert = async text => {
-    const d = await messenger.compose.getComposeDetails(tab.id);
-    await messenger.compose.setComposeDetails(
-      tab.id,
-      d.isPlainText ? { plainTextBody: `${text}\n\n${d.plainTextBody}` } : { body: prependText(d.body, text) }
-    );
-    window.close();
-  };
-  const first = parseAddress([to].flat().find(x => typeof x === "string"));
   document.body.append(
     $("section", {}, $("h3", {}, T.l.remind), choice, $("p", { class: "hint" }, T.l.remindInfo)),
     $(
@@ -58,7 +47,6 @@
         ? [...timeOptions(pick, T.l.schedule), $("p", { class: "hint" }, T.l.mustBeOpen)]
         : [$("p", { class: "hint" }, T.l.noRecipient)]),
       problem
-    ),
-    snippets.length ? $("section", {}, $("h3", {}, T.q.title), ...snippetRows(snippets, first, insert)) : ""
+    )
   );
 })();

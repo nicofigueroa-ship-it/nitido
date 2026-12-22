@@ -2,18 +2,6 @@
 const STRINGS = {
   en: {
     unsubscribe: "Unsubscribe from this list",
-    q: {
-      title: "Quick replies",
-      none: "Keep the texts you write often here. {name} becomes the name of whoever receives the message.",
-      save: "Save what I wrote as a quick reply",
-      create: "New quick reply",
-      name: "Name",
-      text: "Text",
-      ok: "Save",
-      edit: "Edit",
-      del: "Delete",
-      deleted: "Quick reply deleted"
-    },
     v: {
       add: "Add to a calendar",
       info: "Opens the invitation in Thunderbird to accept it and choose the calendar",

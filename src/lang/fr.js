@@ -1,17 +1,5 @@
 STRINGS.fr = {
   unsubscribe: "Se désabonner de cette liste",
-  q: {
-    title: "Réponses rapides",
-    none: "Enregistrez ici les textes que vous écrivez souvent. {nom} est remplacé par le nom du destinataire.",
-    save: "Enregistrer le texte saisi comme réponse rapide",
-    create: "Nouvelle réponse rapide",
-    name: "Nom",
-    text: "Texte",
-    ok: "Enregistrer",
-    edit: "Modifier",
-    del: "Supprimer",
-    deleted: "Réponse rapide supprimée"
-  },
   v: {
     add: "Ajouter à un agenda",
     info: "Ouvre l’invitation dans Thunderbird pour l’accepter et choisir l’agenda",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4
+
+- Quick replies were removed, for a tidier reply box.
+
 ## 0.7.3
 
 - "Send and receive" checks for new mail at once: the button above the list, F5, or the menu.

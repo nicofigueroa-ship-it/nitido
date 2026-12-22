@@ -233,11 +233,6 @@ const backend = {
     });
   },
 
-  async snippets() {
-    return (await messenger.storage.local.get("snippets")).snippets || [];
-  },
-  saveSnippets: snippets => messenger.storage.local.set({ snippets }),
-
   async prefs() {
     return (await messenger.storage.local.get("prefs")).prefs || {};
   },

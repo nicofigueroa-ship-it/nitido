@@ -19,7 +19,6 @@ Nítido changes how you read and answer mail in Thunderbird. Your accounts, fold
 - "To reply" and "Waiting for reply", so nothing is forgotten.
 - Search inside messages and attachment names. Write "invoices from irene last month" and it understands.
 - Snooze a message, send later, undo a sending, or be reminded when nobody answers.
-- Quick replies with the name of the recipient.
 - Every action in one menu that you can search, and full keyboard use.
 - Light and dark. English, Spanish, German, French, Portuguese and Italian.
 
@@ -39,7 +38,6 @@ Nítido cambia la forma de leer y responder correos en Thunderbird. Tus cuentas,
 - «Por responder» y «Esperando respuesta», para que nada se olvide.
 - Búsqueda dentro de los correos y en los nombres de los adjuntos. Escribe «facturas de irene el mes pasado» y lo entiende.
 - Pospón un correo, prográmalo para después, deshaz un envío o recibe un aviso si nadie responde.
-- Respuestas rápidas con el nombre de quien recibe.
 - Todas las acciones en un menú con buscador, y uso completo con el teclado.
 - Claro y oscuro. Español, inglés, alemán, francés, portugués e italiano.
 

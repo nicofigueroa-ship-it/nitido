@@ -1,17 +1,5 @@
 STRINGS.de = {
   unsubscribe: "Von dieser Liste abmelden",
-  q: {
-    title: "Schnellantworten",
-    none: "Speichern Sie hier Texte, die Sie häufig schreiben. {name} wird durch den Namen des Empfängers ersetzt.",
-    save: "Geschriebenes als Schnellantwort speichern",
-    create: "Neue Schnellantwort",
-    name: "Name",
-    text: "Text",
-    ok: "Speichern",
-    edit: "Bearbeiten",
-    del: "Löschen",
-    deleted: "Schnellantwort gelöscht"
-  },
   v: {
     add: "Zu einem Kalender hinzufügen",
     info: "Öffnet die Einladung in Thunderbird, um sie anzunehmen und den Kalender auszuwählen",

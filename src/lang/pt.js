@@ -1,17 +1,5 @@
 STRINGS.pt = {
   unsubscribe: "Cancelar inscrição nesta lista",
-  q: {
-    title: "Respostas rápidas",
-    none: "Guarde aqui os textos que você escreve com frequência. {nome} é trocado pelo nome de quem recebe o e-mail.",
-    save: "Salvar o texto escrito como resposta rápida",
-    create: "Nova resposta rápida",
-    name: "Nome",
-    text: "Texto",
-    ok: "Salvar",
-    edit: "Editar",
-    del: "Excluir",
-    deleted: "Resposta rápida excluída"
-  },
   v: {
     add: "Adicionar a uma agenda",
     info: "Abre o convite no Thunderbird para aceitar e escolher a agenda",

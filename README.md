@@ -11,7 +11,6 @@ A modern mail interface for Thunderbird. It is not affiliated with Mozilla or Th
 - **Conversations.** Received and sent mail together, with "To reply" and "Waiting for reply" views.
 - **Search** in subjects, people, message text and attachment names, with filters and tolerance for typos.
 - **Later.** Snooze a conversation, schedule a message, undo a sending, or be reminded when nobody answers.
-- **Quick replies** with the name of the recipient filled in.
 - **Invitations** show a card. Thunderbird's own invitation bar saves the event, in any calendar connected to it.
 - **Unsubscribe** opens the page the sender gives, or a message for you to send.
 - **Everything else in Thunderbird** (calendar, contacts, message filters, settings) opens from the menu.
@@ -21,7 +20,7 @@ A modern mail interface for Thunderbird. It is not affiliated with Mozilla or Th
 
 - Nítido makes no network requests of its own and collects nothing. Remote images are blocked until you allow them.
 - Full text: [PRIVACY.md](PRIVACY.md).
-- The search index, quick replies and reminders stay in your Thunderbird profile.
+- The search index, preferences and reminders stay in your Thunderbird profile.
 - It sends mail only when you do: on Send, or at the time you chose for a scheduled message.
 
 ## Install
@@ -51,7 +50,7 @@ There is no build step for the code: the package holds `src/` as it is. `dist/de
 | `app.js` | State, loading and keyboard |
 | `nav.js`, `list.js`, `reader.js`, `settings.js` | What is on screen |
 | `actions.js` | Archive, move, reply and undo |
-| `menu.js`, `postpone.js`, `snippets.js`, `invite.js` | Menu, later, quick replies, invitations |
+| `menu.js`, `postpone.js`, `invite.js` | Menu, later, invitations |
 | `model.js`, `search.js`, `later.js`, `ics.js` | Logic without Thunderbird or a page, covered by the tests |
 | `mailindex.js` | Local search database |
 | `backend.js`, `background.js`, `scheduler.js` | Thunderbird: mail, windows, scheduled sending |

@@ -1,17 +1,5 @@
 STRINGS.it = {
   unsubscribe: "Annulla l’iscrizione a questa lista",
-  q: {
-    title: "Risposte rapide",
-    none: "Salva qui i testi che scrivi spesso. {nome} viene sostituito dal nome di chi riceve il messaggio.",
-    save: "Salva il testo scritto come risposta rapida",
-    create: "Nuova risposta rapida",
-    name: "Nome",
-    text: "Testo",
-    ok: "Salva",
-    edit: "Modifica",
-    del: "Elimina",
-    deleted: "Risposta rapida eliminata"
-  },
   v: {
     add: "Aggiungi a un calendario",
     info: "Apre l’invito in Thunderbird per accettarlo e scegliere il calendario",

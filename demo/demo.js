@@ -33,20 +33,6 @@ const demoNote = () =>
       : "In the extension, this opens Thunderbird's own window"
   );
 const find = id => demoStore.find(m => m.id === id);
-let demoSnippets =
-  LANG === "es"
-    ? [
-        { id: "a", name: "Recibido", text: "Hola {nombre}:\n\nRecibido, lo reviso y te respondo hoy.\n\nSaludos" },
-        {
-          id: "b",
-          name: "Pedir cotización",
-          text: "Hola {nombre}:\n\n¿Me puedes enviar una cotización con plazo de entrega?\n\nGracias"
-        }
-      ]
-    : [
-        { id: "a", name: "Received", text: "Hi {name},\n\nGot it. I will look at it and reply today.\n\nBest" },
-        { id: "b", name: "Ask for a quote", text: "Hi {name},\n\nCould you send me a quote with the delivery date?\n\nThanks" }
-      ];
 const demoLater = {
   snoozed: {},
   reminders: {},
@@ -81,10 +67,6 @@ const backend = {
   body: async id => find(id).body,
   unsubscribeInfo: async id => (/newsletter/.test(find(id).from.email) ? "https://example.com" : null),
   unsubscribe: async () => demoNote(),
-  snippets: async () => demoSnippets,
-  saveSnippets: async s => {
-    demoSnippets = s;
-  },
   markRead: async (ids, read) =>
     ids.forEach(i => {
       find(i).read = read;

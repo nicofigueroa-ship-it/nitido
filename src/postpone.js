@@ -123,7 +123,7 @@ function scheduledRow(item) {
     },
     $("div", { class: "who" }, `${T.to} ${recipients(item)}`),
     $("div", { class: "subject" }, item.subject || T.noSubject),
-    $("div", { class: "snippet" + (item.status === "waiting" ? "" : " chase") }, statusText(item)),
+    $("div", { class: "preview" + (item.status === "waiting" ? "" : " chase") }, statusText(item)),
     $("div", { class: "date" }, icon("sendLater"))
   );
 }
