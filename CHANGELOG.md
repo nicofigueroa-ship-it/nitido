@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3
+
+- "Send and receive" checks for new mail at once: the button above the list, F5, or the menu.
+
 ## 0.7.2
 
 - German, French, Portuguese and Italian, on screen and in the phrases that search understands.

@@ -119,6 +119,7 @@ STRINGS.fr = {
     nativeWords:
       "ouvrir dans thunderbird fenêtre message étiquettes code source en-têtes modifier comme nouveau rediriger imprimer",
     composeWords: "nouveau message écrire fichier",
+    checkWords: "relever messages actualiser synchroniser",
     selectAll: "Tout sélectionner",
     selectWords: "édition",
     allRead: "Marquer toute la liste comme lue",
@@ -145,6 +146,7 @@ STRINGS.fr = {
     keys: [
       ["Alt", "Ouvrir ce menu"],
       ["C", "Nouveau message"],
+      ["F5", "Envoyer et recevoir"],
       ["/", "Rechercher"],
       ["J  K", "Conversation suivante ou précédente"],
       ["R", "Répondre"],
@@ -187,6 +189,9 @@ STRINGS.fr = {
   done: "Pas de réponse nécessaire",
   native: "Ouvrir dans Thunderbird",
   me: "moi",
+  checkMail: "Envoyer et recevoir",
+  newMail: n => (n === 1 ? "1 nouveau message" : `${n} nouveaux messages`),
+  noNewMail: "Aucun nouveau message",
   toMe: "moi",
   to: "à",
   noSubject: "(sans objet)",

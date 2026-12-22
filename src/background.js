@@ -72,6 +72,38 @@ async function openNative(messageId) {
   }
 }
 
+// Add-ons cannot ask Thunderbird to check for mail. Thunderbird does it by itself whenever a classic window opens,
+// for every account set to check at startup, and sends what waits in the outbox. So one opens minimized for a moment.
+const CHECK_TIME = 8000;
+const OUTBOX_TIME = 30000;
+let checking;
+async function outboxHasMail() {
+  for (const { id } of await messenger.folders.query({ specialUse: ["outbox"] }))
+    if ((await messenger.folders.getFolderInfo(id)).totalMessageCount) return true;
+  return false;
+}
+const checkMail = () =>
+  (checking ||= (async () => {
+    let count = 0;
+    const onMail = (_, { messages }) => void (count += messages.length);
+    messenger.messages.onNewMailReceived.addListener(onMail);
+    try {
+      // Thunderbird asks before it sends the outbox, and that question has to be seen.
+      const waiting = await outboxHasMail();
+      await messenger.storage.session.set({ helping: true });
+      const w = await messenger.windows
+        .create({ type: "normal", state: waiting ? "normal" : "minimized" })
+        .finally(() => messenger.storage.session.remove("helping"));
+      await sleep(CHECK_TIME);
+      for (let time = CHECK_TIME; waiting && time < OUTBOX_TIME && (await outboxHasMail()); time += 1000) await sleep(1000);
+      await messenger.windows.remove(w.id).catch(() => {});
+      return count;
+    } finally {
+      messenger.messages.onNewMailReceived.removeListener(onMail);
+      checking = null;
+    }
+  })());
+
 // One part of classic Thunderbird next to Nítido, which stays the main interface. It closes by itself when the
 // user goes back to Nítido: on Windows, Thunderbird 162 does not react to the title bar buttons of a classic
 // window that an add-on opened.
@@ -127,6 +159,7 @@ messenger.windows.onRemoved.addListener(async id => {
 });
 messenger.runtime.onMessage.addListener(m => {
   if (m === "own-window") return openWindow();
+  if (m === "check-mail") return checkMail();
   if (m === "classic") return useClassic();
   if (m?.openNative) return openNative(m.openNative);
   if (m?.openClassic) return openClassic(m.openClassic, m.accountId);

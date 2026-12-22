@@ -211,6 +211,8 @@ const backend = {
     return (await messenger.windows.getCurrent()).type === "normal";
   },
   ownWindow: () => messenger.runtime.sendMessage("own-window"),
+  // Resolves to how many messages arrived.
+  checkMail: () => messenger.runtime.sendMessage("check-mail"),
   // Shows one part of classic Thunderbird in a window next to Nítido, which stays the main interface.
   openClassic: space => messenger.runtime.sendMessage({ openClassic: space }),
   // The page of an account in classic Thunderbird, which has the button to manage its filters.

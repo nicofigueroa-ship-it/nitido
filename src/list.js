@@ -130,7 +130,8 @@ function renderList() {
                 : !state.results && !inLater && state.days
                   ? $("small", {}, T.pastPeriod(state.days))
                   : null
-            )
+            ),
+            iconButton("sync", `${T.checkMail} (F5)`, checkMail, "icon" + (state.checking ? " spin" : ""))
           ])
     ),
     ui.rows

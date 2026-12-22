@@ -47,6 +47,7 @@ function commands() {
           words: M.composeWords,
           run: () => backend.compose().catch(fail)
         },
+        { label: T.checkMail, icon: "sync", key: "F5", on: !state.checking, words: M.checkWords, run: checkMail },
         { label: M.selectAll, icon: "selectAll", key: "Ctrl+A", on: list.length, words: M.selectWords, run: selectAll },
         { label: M.allRead, icon: "allRead", on: unread.length, run: () => act.allRead(unread) },
         {

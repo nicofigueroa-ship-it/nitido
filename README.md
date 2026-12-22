@@ -69,6 +69,7 @@ German, French, Portuguese and Italian are machine translations and need native 
 - A scheduled message leaves only while Thunderbird is open. Otherwise Nítido asks what to do at the next start.
 - Encrypted mail, and mail that is not downloaded, is found only by subject and people.
 - Add-ons cannot replace the main window, so the classic one shows briefly at startup.
+- "Send and receive" opens a minimized classic window for a few seconds, because add-ons cannot ask for new mail. It checks the accounts that have "Check for new messages at startup" on.
 - Accepting an invitation inside the card needs the calendar API of bug 2035321.
 
 ## Path into Thunderbird

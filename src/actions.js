@@ -36,6 +36,20 @@ function withUndo(convs, text, run) {
   });
 }
 const settle = convs => () => convs.forEach(c => state.hiddenIds.delete(c.id));
+async function checkMail() {
+  if (state.checking) return;
+  state.checking = true;
+  renderList();
+  try {
+    const n = await backend.checkMail();
+    toast(n ? T.newMail(n) : T.noNewMail);
+  } catch (e) {
+    fail(e);
+  }
+  state.checking = false;
+  renderList();
+}
+
 const act = {
   archive(convs) {
     const ids = convs.flatMap(c => c.messages.filter(m => state.folder || m.inInbox).map(m => m.id));

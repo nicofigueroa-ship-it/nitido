@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Nítido",
   "description": "__MSG_description__",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "default_locale": "en",
   "browser_specific_settings": { "gecko": { "id": "nitido@nicofigueroa-ship-it.github.io", "strict_min_version": "140.0" } },
   "icons": { "16": "icon.svg", "32": "icon.svg", "64": "icon.svg" },

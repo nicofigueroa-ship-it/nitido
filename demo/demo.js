@@ -119,6 +119,7 @@ const backend = {
   openLink: () => demoNote(),
   reply: async () => demoNote(),
   inTab: async () => false,
+  checkMail: async () => 0,
   ownWindow: async () => {},
   classic: async () => demoNote(),
   postponed: async () => demoLater,

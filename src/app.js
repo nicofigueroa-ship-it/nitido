@@ -205,6 +205,10 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     return selectAll();
   }
+  if (e.key === "F5") {
+    e.preventDefault();
+    return void checkMail();
+  }
   if (
     document.querySelector("dialog[open]") ||
     e.target.matches("input:not([type=checkbox]), textarea, select") ||
