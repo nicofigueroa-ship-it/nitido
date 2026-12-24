@@ -2,7 +2,7 @@
 // draft a few seconds later, so nothing is lost if this window, or Thunderbird, closes.
 const COPY_AFTER = 400;
 const SAVE_AFTER = 4000;
-const message = { identityId: "", attachments: [], days: 0, draftId: null, subject: "" };
+const message = { identityId: "", attachments: [], identities: [], days: 0, draftId: null, subject: "" };
 const ui = {};
 let touched = false; // by the user, not by this script
 let leaving = false; // the message was handed over: closing this window means nothing any more
@@ -176,47 +176,39 @@ function placeSignature(body, html) {
   else body.insertBefore(div, after || null);
 }
 
-let own = ""; // the signature that Thunderbird put
-let saved = { list: [], use: {} };
-const signatureHtml = id => (id === "thunderbird" ? own : saved.list.find(s => s.id === id)?.html || "");
-function renderSignatures(selected) {
-  const options = [...(own ? [["thunderbird", T.w.thunderbirds]] : []), ...saved.list.map(s => [s.id, signatureName(s)])];
-  ui.signature.hidden = options.length < 2;
+// The signatures one can choose from: the ones written in Thunderbird's settings and the one it put in this message.
+const DASHES = /^\s*--\s*(<br>)?/;
+let choices = []; // { name, html }
+function startSignature() {
+  const textOf = html => new DOMParser().parseFromString(html.replace(DASHES, ""), "text/html").body.textContent.trim();
+  const put = findSignature(ui.editor.body)?.innerHTML;
+  const dashes = DASHES.exec(put || "")?.[0] || "";
+  choices = message.identities
+    .filter(i => i.signature.trim())
+    .map(i => ({ name: i.email, html: dashes + i.signature }))
+    .filter((c, n, all) => all.findIndex(x => x.html === c.html) === n);
+  let chosen = put ? choices.findIndex(c => textOf(c.html) === textOf(put)) : -1;
+  if (put && chosen < 0)
+    chosen = choices.push({ name: message.identities.find(i => i.id === message.identityId)?.email, html: put }) - 1;
+  ui.signature.hidden = choices.length < 2;
   ui.signature.lastChild.replaceChildren(
-    ...[...options, ["", T.w.noSignature]].map(([value, label]) => $("option", { value, selected: value === selected }, label))
+    ...[...choices.map(c => c.name), T.w.noSignature].map((label, n, all) =>
+      $("option", { value: n, selected: n === (chosen < 0 ? all.length - 1 : chosen) }, label)
+    )
   );
 }
-const setSignature = id => {
-  placeSignature(ui.editor.body, signatureHtml(id));
-  changed.add("body");
-};
-// A new message gets the signature chosen for its address. One that was already begun keeps the one it has.
-function startSignature(isNew) {
-  const old = findSignature(ui.editor.body);
-  const text = old?.textContent.trim();
-  const known = text && saved.list.find(s => $("div", {}, ...bodyOf(s.html)).textContent.trim() === text);
-  own = old && !known ? old.innerHTML : "";
-  let selected = known ? known.id : own ? "thunderbird" : "";
-  const wanted = saved.use[message.identityId];
-  if (isNew && wanted !== undefined && wanted !== selected) {
-    selected = wanted;
-    setSignature(wanted);
-  }
-  renderSignatures(selected);
-}
-const bodyOf = html => new DOMParser().parseFromString(html, "text/html").body.childNodes;
 // Thunderbird changes its own signature with the sender, so the text is read again.
 async function setSender(identityId) {
   await copy();
   await inOrder(() => drafts.set({ identityId }));
   message.identityId = identityId;
-  await showText((await drafts.details()).body, true);
+  await showText((await drafts.details()).body);
   change();
 }
 
-async function showText(html, isNew) {
+async function showText(html) {
   await ui.editor.set(html);
-  startSignature(isNew);
+  startSignature();
   const quoted = !!ui.editor.body.querySelector(QUOTES);
   ui.quote.hidden = !quoted;
   ui.editor.fold(quoted);
@@ -262,7 +254,7 @@ function build(identities) {
     T.w.signature,
     $("select", {
       onchange: e => {
-        setSignature(e.target.value);
+        placeSignature(ui.editor.body, choices[e.target.value]?.html);
         change("body");
       }
     })
@@ -358,10 +350,8 @@ addEventListener("pagehide", () => {
 });
 
 (async () => {
-  const params = new URLSearchParams(location.search);
-  const { details, attachments, identities, signatures: list, days } = await drafts.open();
-  Object.assign(message, { identityId: details.identityId, attachments, days });
-  saved = list;
+  const { details, attachments, identities, days } = await drafts.open();
+  Object.assign(message, { identityId: details.identityId, attachments, identities, days });
   const both = f => [details[f] || []].flat();
   build(identities);
   for (const f of ["to", "cc", "bcc"]) ui[f].set(both(f));
@@ -370,8 +360,8 @@ addEventListener("pagehide", () => {
   setTitle();
   renderAttachments();
   showDays();
-  await showText(details.body, params.has("new"));
-  if (params.has("again")) touched = true; // it came back after "undo", with what was written
+  await showText(details.body);
+  if (new URLSearchParams(location.search).has("again")) touched = true; // it came back after "undo", with what was written
   if (!both("to").length) ui.to.focus();
   else ui.editor.focus();
   people = await drafts.people();

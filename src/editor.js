@@ -1,4 +1,4 @@
-// A small editor for formatted text, used to write mail and signatures.
+// A small editor for formatted text, for the window to write in.
 // The text lives in a frame of its own, where no script can run, so the styles of quoted mail stay inside it.
 const QUOTES = "blockquote[type=cite], .moz-cite-prefix";
 

@@ -181,3 +181,59 @@ main > .files:empty {
 .sendmenu .segments button {
   font-size: 12px;
 }
+
+/* The editor. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--layer);
+}
+.editor {
+  flex: 1;
+  min-height: 120px;
+  width: 100%;
+  border: 0;
+}
+.format {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--line);
+}
+.format .line {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--line);
+}
+.format [aria-pressed="true"] {
+  background: var(--selected);
+}
+.colors {
+  width: max-content;
+  padding: 12px;
+}
+.colors[open] {
+  display: flex;
+  gap: 8px;
+}
+.colors button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+dialog form.custom {
+  padding: 0;
+}
+select {
+  height: 32px;
+  padding: 0 8px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}

@@ -19,6 +19,6 @@ def demo(page, out, stubs, title, extra=""):
 <body>{body}<script>window.FORCE_LANG = new URLSearchParams(location.search).get("lang") || "es";
 {code}
 {extra}</script></body></html>""", "utf-8")
-demo("app.html", "demo.html", {"signatures.js": ["signatures.js"], "backend.js": ["mail.js", "mail.en.js", "demo.js"]}, "Nítido: demo de interfaz para Thunderbird",
+demo("app.html", "demo.html", {"backend.js": ["mail.js", "mail.en.js", "demo.js"]}, "Nítido: demo de interfaz para Thunderbird",
   'document.querySelector(".brand").textContent = LANG === "es" ? "Nítido, con correos inventados" : "Nítido, with invented mail";')
-demo("write.html", "demo-write.html", {"signatures.js": ["signatures.js"], "drafts.js": ["write.js"]}, "Nítido: demo de la ventana para escribir")
+demo("write.html", "demo-write.html", {"drafts.js": ["write.js"]}, "Nítido: demo de la ventana para escribir")

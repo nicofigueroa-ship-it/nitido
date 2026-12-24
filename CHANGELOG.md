@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- "Rules" and "Signatures" are gone: Nítido adds no tools of its own next to Thunderbird's, and an add-on cannot open those directly.
+- The choice while writing offers the signatures of Thunderbird.
+
 ## 0.8.0
 
 - A window of its own to write in, with recipients as chips, formatting, attachments and automatic drafts. Thunderbird still keeps the message and sends it, and its own window is one click away.

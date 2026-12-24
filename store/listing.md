@@ -17,7 +17,7 @@ Nítido changes how you read and answer mail in Thunderbird. Your accounts, fold
 
 - Whole conversations, with what you sent and what you received together.
 - An inbox for all accounts, which you can hide, and one for each account. Nothing is sorted by guessing.
-- A clean window to write in, with drafts saved as you type and a signature for each address.
+- A clean window to write in, with drafts saved as you type.
 - See at a glance what you forwarded, to whom and when.
 - Search inside messages and attachment names. Write "invoices from irene last month" and it understands.
 - Snooze a message, send later, undo a sending, or be reminded when nobody answers.
@@ -38,7 +38,7 @@ Nítido cambia la forma de leer y responder correos en Thunderbird. Tus cuentas,
 
 - Conversaciones completas, con lo que enviaste y lo que recibiste en un solo lugar.
 - Una bandeja para todas las cuentas, que puedes ocultar, y una por cuenta. Nada se clasifica adivinando.
-- Una ventana sencilla para redactar, con borradores automáticos y una firma para cada dirección.
+- Una ventana sencilla para redactar, con borradores automáticos.
 - Ve de inmediato qué reenviaste, a quién y cuándo.
 - Búsqueda dentro de los correos y en los nombres de los adjuntos. Escribe «facturas de irene el mes pasado» y lo entiende.
 - Pospón un correo, prográmalo para después, deshaz un envío o recibe un aviso si nadie responde.

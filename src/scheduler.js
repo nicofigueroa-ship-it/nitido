@@ -141,7 +141,7 @@ const scheduleActions = {
   async edit(item) {
     await this.cancel(item);
     const tab = await openDraft(item);
-    if (tab) await openWriter(tab, "draft");
+    if (tab) await openWriter(tab);
   }
 };
 

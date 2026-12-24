@@ -23,14 +23,18 @@ const begin = {
   }
 };
 // Thunderbird's own window stays for what Nítido's cannot do: plain text and encrypted or signed mail.
-async function openWriter(tab, how) {
+async function openWriter(tab, again) {
   const { ownWriter = true } = (await messenger.storage.local.get("prefs")).prefs || {};
   if (!ownWriter) return;
   await messenger.windows.update(tab.windowId, { state: "minimized" });
   const { isPlainText, selectedEncryptionTechnology: secret } = await messenger.compose.getComposeDetails(tab.id);
   if (isPlainText || secret?.encryptBody || secret?.signMessage) return showNative(tab.id);
   const { writeSize = WRITE_SIZE } = await messenger.storage.local.get("writeSize");
-  const w = await messenger.windows.create({ type: "popup", url: `write.html?tab=${tab.id}&${how}`, ...writeSize });
+  const w = await messenger.windows.create({
+    type: "popup",
+    url: `write.html?tab=${tab.id}${again ? "&again" : ""}`,
+    ...writeSize
+  });
   await setWriting(tab.id, { windowId: w.id, nativeId: tab.windowId });
 }
 async function showNative(tabId) {
@@ -67,13 +71,13 @@ async function sendWritten(tabId, asks) {
   if (hasLeft(sent)) return;
   if (sent) return showNative(tabId); // it failed, and Thunderbird explains why in its window
   const tab = await messenger.tabs.get(tabId).catch(() => null);
-  if (tab) await openWriter(tab, "again");
+  if (tab) await openWriter(tab, true);
 }
 
 const writeActions = {
   async open({ kind, id }) {
     const tab = await begin[kind](id);
-    if (tab) await openWriter(tab, kind === "edit" ? "draft" : "new");
+    if (tab) await openWriter(tab);
   },
   send: ({ tabId, asks }) => sendWritten(tabId, asks),
   async schedule({ tabId, at, remindDays }) {

@@ -4,14 +4,26 @@ const TAB = Number(new URLSearchParams(location.search).get("tab"));
 const tell = (what, more) => messenger.runtime.sendMessage({ write: what, tabId: TAB, ...more });
 const drafts = {
   async open() {
-    const [details, attachments, identities, saved, session] = await Promise.all([
+    const [details, attachments, identities, session] = await Promise.all([
       messenger.compose.getComposeDetails(TAB),
       messenger.compose.listAttachments(TAB),
-      signatures.identities(),
-      signatures.load(),
+      this.identities(),
       messenger.storage.session.get(`remind:${TAB}`)
     ]);
-    return { details, attachments, identities, signatures: saved, days: session[`remind:${TAB}`] || 0 };
+    return { details, attachments, identities, days: session[`remind:${TAB}`] || 0 };
+  },
+  // The addresses one can write from, with the signature each has in Thunderbird. A signature that is kept in a
+  // file is not told to add-ons, so it only appears in the messages of its own address.
+  async identities() {
+    const accounts = await messenger.accounts.list(false);
+    return accounts
+      .flatMap(a => a.identities)
+      .map(i => ({
+        id: i.id,
+        email: i.email,
+        label: i.label || formatAddress(i),
+        signature: i.signatureIsPlainText ? $("p", {}, i.signature || "").innerHTML.replace(/\r?\n/g, "<br>") : i.signature || ""
+      }));
   },
   details: () => messenger.compose.getComposeDetails(TAB),
   set: details => messenger.compose.setComposeDetails(TAB, details),
@@ -35,7 +47,7 @@ const drafts = {
   async people() {
     const found = new Map();
     const folders = await messenger.folders.query({ specialUse: ["sent", "inbox"] });
-    const own = new Set((await signatures.identities()).map(i => i.email.toLowerCase()));
+    const own = new Set((await this.identities()).map(i => i.email.toLowerCase()));
     const count = (raw, points) => {
       const p = parseAddress(raw);
       if (own.has(p.email) || !isEmail(p.email) || AUTO.test(p.email)) return;

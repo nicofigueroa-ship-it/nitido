@@ -10,7 +10,7 @@ Nítido shows your mail, so it reads your accounts, folders and messages through
 
 - A copy of the text and attachment names of your messages, so that search is fast. Encrypted messages are left out. You can turn this off in Settings > Search, which deletes the copy.
 - Your preferences, senders whose remote images you allowed, snoozed conversations and reminders.
-- The signatures you write, and which messages you forwarded, to whom and when.
+- Which messages you forwarded, to whom and when.
 - The time, recipients and subject of scheduled messages. The messages themselves are ordinary drafts.
 
 Removing the add-on removes all of this. Drafts stay in your account.

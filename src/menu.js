@@ -71,14 +71,6 @@ function commands() {
     {
       group: "Thunderbird",
       items: [
-        {
-          label: M.filters,
-          text: M.filtersText,
-          icon: "filter",
-          on: state.accounts.length,
-          words: M.filtersWords,
-          run: openRules
-        },
         { label: M.calendar, icon: "calendar", on: true, words: M.calendarWords, run: classic("calendar") },
         { label: M.contacts, icon: "contacts", on: true, words: M.contactsWords, run: classic("addressbook") },
         { label: M.tasks, icon: "tasks", on: true, words: M.tasksWords, run: classic("tasks") },
@@ -90,13 +82,6 @@ function commands() {
       group: "Nítido",
       items: [
         { label: M.shortcuts, icon: "keyboard", on: true, words: M.shortcutsWords, run: openShortcuts },
-        {
-          label: T.w.signatures,
-          icon: "signature",
-          on: true,
-          words: M.signatureWords,
-          run: () => openSignatures().catch(fail)
-        },
         { label: T.settings, icon: "settings", on: true, words: M.settingsWords, run: openSettings }
       ]
     }

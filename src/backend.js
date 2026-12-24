@@ -194,7 +194,6 @@ const backend = {
 
   // Opens a window to write in: "new", "reply", "replyAll", "forward", or "edit" for a draft. Never sends by itself.
   write: (kind, id) => messenger.runtime.sendMessage({ write: "open", kind, id }),
-  signatures,
 
   // Thunderbird shows an address bar above extension tabs; a window of our own has none.
   async inTab() {
@@ -205,8 +204,6 @@ const backend = {
   checkMail: () => messenger.runtime.sendMessage("check-mail"),
   // Shows one part of classic Thunderbird in a window next to Nítido, which stays the main interface.
   openClassic: space => messenger.runtime.sendMessage({ openClassic: space }),
-  // The page of an account in classic Thunderbird, which has the button to manage its filters.
-  openAccount: accountId => messenger.runtime.sendMessage({ openClassic: "mail", accountId }),
   classic: () => messenger.runtime.sendMessage("classic"),
 
   forwards: {

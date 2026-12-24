@@ -1,9 +1,6 @@
 // The left side: views, accounts and their folders.
 const folderName = f => T[f.use] || f.name;
 const accountOf = folderId => state.accounts.find(a => a.folders.some(f => f.id === folderId)) || state.accounts[0];
-// Rules are Thunderbird's message filters. An add-on cannot open that window, only the page with its button.
-const openRules = () =>
-  backend.openAccount(accountOf((state.folder || state.inbox)?.id || current()?.last.folder).id).catch(fail);
 function renderNav() {
   ui.app.classList.toggle("narrow", state.prefs.narrow);
   const item = (label, iconName, on, count, onclick) =>
@@ -74,8 +71,6 @@ function renderNav() {
     $(
       "div",
       { class: "end" },
-      state.accounts.length > 0 && item(T.w.rules, "filter", false, 0, openRules),
-      item(T.w.signatures, "signature", false, 0, () => openSignatures().catch(fail)),
       !state.prefs.main
         ? item(T.toNew, "window", false, 0, () => setMain(true))
         : state.prefs.classicButton && item(T.toClassic, "classic", false, 0, () => setMain(false)),

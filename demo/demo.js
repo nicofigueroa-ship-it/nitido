@@ -97,7 +97,6 @@ const backend = {
     }),
   saveMessage: async () => demoNote(),
   openClassic: async () => demoNote(),
-  openAccount: async () => demoNote(),
   openNative: async () => demoNote(),
   openAttachment: async () => demoNote(),
   openLink: () => demoNote(),
@@ -109,7 +108,6 @@ const backend = {
     save: async () => {}
   },
   write: async () => demoNote(),
-  signatures,
   inTab: async () => false,
   checkMail: async () => 0,
   ownWindow: async () => {},

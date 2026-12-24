@@ -107,30 +107,17 @@ const checkMail = () =>
 // One part of classic Thunderbird next to Nítido, which stays the main interface. It closes by itself when the
 // user goes back to Nítido: on Windows, Thunderbird 162 does not react to the title bar buttons of a classic
 // window that an add-on opened.
-async function openClassic(name, accountId) {
+async function openClassic(name) {
   await messenger.storage.session.set({ helping: true });
   try {
     await messenger.storage.session.remove("helper");
     const w = (await classicWindows())[0] || (await messenger.windows.create({ type: "normal", state: "maximized" }));
     const [space] = await messenger.spaces.query({ isBuiltIn: true, name });
-    const tab = space && (await messenger.spaces.open(space.id, w.id));
-    if (accountId) await showAccount(tab.id, accountId);
+    if (space) await messenger.spaces.open(space.id, w.id);
     await messenger.windows.update(w.id, { focused: true });
     await messenger.storage.session.set({ helper: w.id });
   } finally {
     await messenger.storage.session.remove("helping");
-  }
-}
-async function showAccount(tabId, accountId) {
-  const { rootFolder } = await messenger.accounts.get(accountId);
-  for (let i = 0; ; i++) {
-    // a window that was just opened needs a moment
-    try {
-      return await messenger.mailTabs.update(tabId, { displayedFolderId: rootFolder.id });
-    } catch (e) {
-      if (i === 20) throw e;
-    }
-    await sleep(300);
   }
 }
 async function closeHelper(focusedId) {
@@ -162,7 +149,7 @@ messenger.runtime.onMessage.addListener(m => {
   if (m === "check-mail") return checkMail();
   if (m === "classic") return useClassic();
   if (m?.openNative) return openNative(m.openNative);
-  if (m?.openClassic) return openClassic(m.openClassic, m.accountId);
+  if (m?.openClassic) return openClassic(m.openClassic);
   if (m?.write) return writeActions[m.write](m);
   if (m?.schedule || m?.scheduled || m?.undoSend) return onScheduleMessage(m);
   return undefined;
