@@ -15,8 +15,8 @@ function commands() {
     {
       group: some && !one ? `${picked.length} ${T.selected}` : M.conversation,
       items: [
-        { label: T.reply, icon: "reply", key: "R", on: one, hidden: true, run: () => act.reply(one, false) },
         { label: T.replyAll, icon: "replyAll", key: "A", on: one, hidden: true, run: () => act.reply(one, true) },
+        { label: T.reply, icon: "reply", key: "R", on: one, hidden: true, run: () => act.reply(one, false) },
         { label: T.forward, icon: "forward", on: one, hidden: true, run: () => backend.forward(one.last.id).catch(fail) },
         { label: T.archive, icon: "archive", key: "E", on: some, hidden: true, run: () => act.archive(picked) },
         { label: T.remove, icon: "remove", key: M.del, on: some, hidden: true, run: () => act.remove(picked) },

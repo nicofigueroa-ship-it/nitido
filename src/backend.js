@@ -195,16 +195,8 @@ const backend = {
   },
   openLink: url => messenger.windows.openDefaultBrowser(url),
 
-  // Opens Thunderbird's own compose window with the text above the quote. Never sends by itself.
-  async reply(id, all, text) {
-    const tab = await messenger.compose.beginReply(id, all ? "replyToAll" : "replyToSender");
-    if (!text) return;
-    const d = await messenger.compose.getComposeDetails(tab.id);
-    await messenger.compose.setComposeDetails(
-      tab.id,
-      d.isPlainText ? { plainTextBody: `${text}\n\n${d.plainTextBody}` } : { body: prependText(d.body, text) }
-    );
-  },
+  // Opens Thunderbird's own compose window. Never sends by itself.
+  reply: (id, all) => messenger.compose.beginReply(id, all ? "replyToAll" : "replyToSender"),
 
   // Thunderbird shows an address bar above extension tabs; a window of our own has none.
   async inTab() {

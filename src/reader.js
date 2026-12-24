@@ -1,4 +1,4 @@
-// The right side: a conversation, its messages and the reply box.
+// The right side: a conversation, its messages and the ways to answer it.
 function htmlFrame(html, dark, allowRemote) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   doc.querySelectorAll("script, meta, link, base, iframe, object, embed, form").forEach(e => e.remove());
@@ -172,8 +172,8 @@ function renderCommands(c) {
     "div",
     { class: "cmds" },
     single && iconButton("back", T.back, close),
-    cmd("reply", T.reply, () => act.reply(c, false)),
-    cmd("replyAll", T.replyAll, () => act.reply(c, true), true),
+    cmd("replyAll", T.replyAll, () => act.reply(c, true)),
+    cmd("reply", T.reply, () => act.reply(c, false), true),
     cmd("forward", T.forward, () => backend.forward(c.last.id).catch(fail), true),
     $("div", { class: "gap" }),
     c.toReply || c.waiting || c.back === "followUp" ? iconButton("done", T.done, () => act.done(c)) : null,
@@ -216,7 +216,7 @@ function renderReader() {
   if (key === readerKey) {
     renderCommands(c);
     return;
-  } // a background refresh must not wipe a half-written reply
+  } // a background refresh must not close the messages that were opened or move the text
   readerKey = key;
   const thread = $("div", { class: "thread" }, $("h2", {}, c.subject || T.noSubject), unsubscribeNote(c));
   c.messages.forEach((m, i) => {
@@ -241,23 +241,13 @@ function renderReader() {
     thread.append($("article", { class: "msg" + (m.mine ? " mine" : "") }, head, content));
     toggle(m.id === ((state.results && state.hits.get(c.id)) || c.last.id));
   });
-  if (!c.noReply) {
-    const target = c.last.mine ? c.last.to[0]?.name : c.last.from.name;
-    const text = $("textarea", { placeholder: `${T.quick} ${target || ""}`, "aria-label": `${T.quick} ${target || ""}` });
-    const others = new Set([c.last.from, ...c.last.to].filter(a => !a.self).map(a => a.email)).size > 1;
-    thread.append(
-      $(
-        "div",
-        { class: "quick" },
-        text,
-        $(
-          "div",
-          {},
-          others ? $("button", { class: "plain", onclick: () => act.reply(c, true, text.value) }, T.replyAll) : null,
-          $("button", { class: "primary", onclick: () => act.reply(c, false, text.value) }, T.continue)
-        )
-      )
-    );
-  }
+  thread.append(
+    $(
+      "div",
+      { class: "answer" },
+      $("button", { class: "primary", onclick: () => act.reply(c, true) }, icon("replyAll"), T.replyAll),
+      $("button", { class: "plain", onclick: () => act.reply(c, false) }, icon("reply"), T.reply)
+    )
+  );
   ui.reader.replaceChildren(renderCommands(c), thread);
 }

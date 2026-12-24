@@ -200,7 +200,7 @@ document.addEventListener("keydown", e => {
     !e.altKey &&
     !e.shiftKey &&
     !document.querySelector("dialog[open]") &&
-    !e.target.matches("input:not([type=checkbox]), textarea")
+    !e.target.matches("input:not([type=checkbox])")
   ) {
     e.preventDefault();
     return selectAll();
@@ -211,7 +211,7 @@ document.addEventListener("keydown", e => {
   }
   if (
     document.querySelector("dialog[open]") ||
-    e.target.matches("input:not([type=checkbox]), textarea, select") ||
+    e.target.matches("input:not([type=checkbox]), select") ||
     e.ctrlKey ||
     e.metaKey ||
     e.altKey

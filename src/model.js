@@ -2,8 +2,6 @@
 const DAY = 864e5;
 const AUTO =
   /(^|[._+-])(no-?_?reply|noreply|no-?responder|do-?not-?reply|nao-?respond[ae]r?|ne-?pas-?repondre|non-?rispondere|nicht-?antworten|keine-?antwort|notif\w*|newsletter|boletin\w*|mailer(-daemon)?|alert\w*|avisos?|news|marketing|promo\w*|updates?|automated|bounce\w*|postmaster|info|informacion\w*|recordatorio\w*|comunicacion\w*|comunicado\w*)([._+@-]|$)/i;
-const NO_REPLY =
-  /(^|[._+-])(no-?_?reply|no-?responder|do-?not-?reply|nao-?respond[ae]r?|ne-?pas-?repondre|non-?rispondere|nicht-?antworten|keine-?antwort|mailer-daemon|bounce\w*)([._+@-]|$)/i;
 
 function parseAddress(raw) {
   const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(raw || "");
@@ -56,7 +54,6 @@ function buildConversations(messages, done = {}, now = Date.now()) {
     const sender = received.at(-1)?.from;
     const unknown = !!sender && !sender.self && !writtenTo.has(sender.email);
     c.auto = unknown && AUTO.test(sender.email);
-    c.noReply = !!sender && NO_REPLY.test(sender.email); // no use in offering a reply box
     const oneWay = c.auto || (unknown && started.get(sender.email) >= 3);
     const pending = !done[c.last.headerId] && now - c.date < 30 * DAY;
     c.toReply = pending && c.inInbox && !c.last.mine && !oneWay && c.last.direct !== false; // copied-in mail rarely needs an answer
@@ -64,4 +61,4 @@ function buildConversations(messages, done = {}, now = Date.now()) {
   }
   return all.sort((a, b) => b.date - a.date);
 }
-if (typeof module !== "undefined") module.exports = { buildConversations, parseAddress, baseSubject, AUTO, NO_REPLY };
+if (typeof module !== "undefined") module.exports = { buildConversations, parseAddress, baseSubject, AUTO };

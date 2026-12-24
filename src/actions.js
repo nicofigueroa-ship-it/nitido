@@ -143,8 +143,8 @@ const act = {
       render();
     });
   },
-  reply(c, all, text) {
-    return backend.reply(c.last.id, all, text).catch(fail);
+  reply(c, all) {
+    return backend.reply(c.last.id, all).catch(fail);
   }
 };
 const savePrefs = () => backend.savePrefs(state.prefs);

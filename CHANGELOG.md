@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.5
+
+- Replies are written in Thunderbird's compose window only. The text box under a conversation is gone.
+- "Reply all" comes first and is the main button.
+
 ## 0.7.4
 
 - Quick replies were removed, for a tidier reply box.

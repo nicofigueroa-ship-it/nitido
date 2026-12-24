@@ -223,11 +223,6 @@ ev = I.parseInvite(
 assert.equal(iso(ev.start), "2027-01-04T13:00:00.000Z");
 assert.equal(I.parseInvite("nada"), null);
 
-// A reply box is offered to automated senders that accept replies, not to no-reply addresses.
-const noReply = email => buildConversations([msg({ email, name: "X" }, [me], "Aviso", 5)], {}, now)[0].noReply;
-for (const email of ["no-reply@banco.cl", "noreply@x.cl", "no-responder@x.cl", "do-not-reply@x.com", "mailer-daemon@x.cl"])
-  assert(noReply(email), email);
-for (const email of ["info@x.cl", "avisos@x.cl", "ana@x.cl", "noelia.reply@x.cl"]) assert(!noReply(email), email);
 // What the search box understands in every language, always with the same mails.
 const understood = (languages, q) =>
   S.parseQuery(q, { people, now: at, languages })
