@@ -14,6 +14,9 @@ const A = (n, e) => ({ name: n === "me" ? "Alex" : n, email: addressOf(n, e), se
       flagged: !!m.s,
       mine: m.f === "me",
       where: m.f === "me" ? "sent" : "inbox",
+      get folder() {
+        return this.where;
+      },
       get inInbox() {
         return this.where === "inbox";
       },
@@ -51,7 +54,7 @@ const backend = {
     {
       id: "a",
       name: "alex@example.com",
-      folders: ["sent", "drafts", "archives", "trash", "junk"].map(use => ({ id: use, use, name: use, depth: 0 }))
+      folders: ["inbox", "sent", "drafts", "archives", "trash", "junk"].map(use => ({ id: use, use, name: use, depth: 0 }))
     }
   ],
   load: async ({ folderId }) =>
@@ -87,6 +90,7 @@ const backend = {
     ids.forEach(i => {
       find(i).where = to;
     }),
+  wasDraft: async () => false,
   junk: async (ids, on) =>
     ids.forEach(i => {
       find(i).where = on ? "junk" : "inbox";
@@ -94,12 +98,18 @@ const backend = {
   saveMessage: async () => demoNote(),
   openClassic: async () => demoNote(),
   openAccount: async () => demoNote(),
-  compose: async () => demoNote(),
-  forward: async () => demoNote(),
   openNative: async () => demoNote(),
   openAttachment: async () => demoNote(),
   openLink: () => demoNote(),
-  reply: async () => demoNote(),
+  forwards: {
+    load: async () => ({
+      seen: [],
+      of: { "d2-0": [{ to: [LANG === "es" ? "Marcela Soto" : "Martha Stone"], date: Date.now() - 36e5 }] }
+    }),
+    save: async () => {}
+  },
+  write: async () => demoNote(),
+  signatures,
   inTab: async () => false,
   checkMail: async () => 0,
   ownWindow: async () => {},

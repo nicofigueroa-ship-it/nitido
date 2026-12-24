@@ -1,0 +1,61 @@
+// The message being written. It lives in Thunderbird's own compose window, which stays minimized while Nítido's
+// shows it: Thunderbird keeps the thread, the drafts and the attachments, and is the one that sends.
+const TAB = Number(new URLSearchParams(location.search).get("tab"));
+const tell = (what, more) => messenger.runtime.sendMessage({ write: what, tabId: TAB, ...more });
+const drafts = {
+  async open() {
+    const [details, attachments, identities, saved, session] = await Promise.all([
+      messenger.compose.getComposeDetails(TAB),
+      messenger.compose.listAttachments(TAB),
+      signatures.identities(),
+      signatures.load(),
+      messenger.storage.session.get(`remind:${TAB}`)
+    ]);
+    return { details, attachments, identities, signatures: saved, days: session[`remind:${TAB}`] || 0 };
+  },
+  details: () => messenger.compose.getComposeDetails(TAB),
+  set: details => messenger.compose.setComposeDetails(TAB, details),
+  async save() {
+    const { messages } = await messenger.compose.saveMessage(TAB, { mode: "draft" });
+    return messages[0]?.id;
+  },
+  attach: file => messenger.compose.addAttachment(TAB, { file }),
+  detach: id => messenger.compose.removeAttachment(TAB, id),
+  remind: days => messenger.storage.session.set({ [`remind:${TAB}`]: days }),
+  // These end with this window closed. The rest happens in writer.js.
+  // `asks`: Thunderbird will probably ask about a forgotten attachment.
+  send: asks => tell("send", { asks }),
+  schedule: (at, remindDays) => tell("schedule", { at, remindDays }),
+  classic: () => tell("classic"),
+  discard: draftId => tell("discard", { draftId }),
+  close: (details, keep) => tell("close", { details, keep }),
+  saveSize: writeSize => messenger.storage.local.set({ writeSize }),
+
+  // People from past mail, the ones the user writes to first.
+  async people() {
+    const found = new Map();
+    const folders = await messenger.folders.query({ specialUse: ["sent", "inbox"] });
+    const own = new Set((await signatures.identities()).map(i => i.email.toLowerCase()));
+    const count = (raw, points) => {
+      const p = parseAddress(raw);
+      if (own.has(p.email) || !isEmail(p.email) || AUTO.test(p.email)) return;
+      const known = found.get(p.email);
+      if (!known) return void found.set(p.email, { ...p, points });
+      known.points += points;
+      if (known.name === p.email.split("@")[0]) known.name = p.name;
+    };
+    for (const use of ["sent", "inbox"]) {
+      const folderId = folders.filter(f => f.specialUse.includes(use)).map(f => f.id);
+      if (!folderId.length) continue;
+      let page = await messenger.messages.query({ folderId, messagesPerPage: 500, fromDate: new Date(Date.now() - 730 * DAY) });
+      for (;;) {
+        for (const h of page.messages)
+          if (use === "sent") [...h.recipients, ...h.ccList].forEach(r => count(r, 3));
+          else count(h.author, 1);
+        if (!page.id) break;
+        page = await messenger.messages.continueList(page.id);
+      }
+    }
+    return [...found.values()].sort((a, b) => b.points - a.points);
+  }
+};

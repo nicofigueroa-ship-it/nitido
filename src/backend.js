@@ -40,12 +40,12 @@ const backend = {
       date: +new Date(h.date),
       from,
       to: [...h.recipients, ...h.ccList].map(r => this.address(r)),
-      direct: h.recipients.some(r => this.address(r).self),
       read: h.read,
       flagged: h.flagged,
       mine: from.self || folder?.use === "sent",
       folder: h.folder?.id,
-      inInbox: folder?.use === "inbox"
+      inInbox: folder?.use === "inbox",
+      isDraft: folder?.use === "drafts"
     };
   },
 
@@ -121,12 +121,7 @@ const backend = {
       if (!refs.length) continue;
       embedded.add(a.partName);
       const file = await messenger.messages.getAttachmentFile(id, a.partName);
-      const url = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.replace(/^data:[^;,]*/, `data:${a.contentType}`));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
+      const url = (await readAsDataUrl(file)).replace(/^data:[^;,]*/, `data:${a.contentType}`);
       for (const r of refs) html = html.replaceAll(r, url);
     }
     let calendar = parts.find(p => p.contentType === "text/calendar")?.content || null;
@@ -170,6 +165,10 @@ const backend = {
   // Uses the account's own deletion setting, which by default moves mail to the trash.
   remove: ids => messenger.messages.delete(ids, { deletePermanently: false, isUserAction: true }),
   move: (ids, folderId) => messenger.messages.move(ids, folderId, { isUserAction: true }),
+  async wasDraft(id) {
+    const { headers = {} } = await messenger.messages.getFull(id, { decrypt: false });
+    return "x-mozilla-draft-info" in headers;
+  },
   async junk(ids, junk, folderId) {
     await Promise.all(ids.map(id => messenger.messages.update(id, { junk })));
     if (folderId) await messenger.messages.move(ids, folderId);
@@ -187,16 +186,15 @@ const backend = {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   },
-  compose: () => messenger.compose.beginNew(),
-  forward: id => messenger.compose.beginForward(id),
   async openNative(id) {
     if (await this.inTab()) return messenger.messageDisplay.open({ messageId: id, location: "tab", active: true });
     return messenger.runtime.sendMessage({ openNative: id });
   },
   openLink: url => messenger.windows.openDefaultBrowser(url),
 
-  // Opens Thunderbird's own compose window. Never sends by itself.
-  reply: (id, all) => messenger.compose.beginReply(id, all ? "replyToAll" : "replyToSender"),
+  // Opens a window to write in: "new", "reply", "replyAll", "forward", or "edit" for a draft. Never sends by itself.
+  write: (kind, id) => messenger.runtime.sendMessage({ write: "open", kind, id }),
+  signatures,
 
   // Thunderbird shows an address bar above extension tabs; a window of our own has none.
   async inTab() {
@@ -211,17 +209,28 @@ const backend = {
   openAccount: accountId => messenger.runtime.sendMessage({ openClassic: "mail", accountId }),
   classic: () => messenger.runtime.sendMessage("classic"),
 
+  forwards: {
+    load: async () => (await messenger.storage.local.get("forwards")).forwards || { seen: [], of: {} },
+    save: value => messenger.storage.local.set({ forwards: value }),
+    // The ids of the messages that a sent one forwards.
+    async originals(id) {
+      const { headers = {} } = await messenger.messages.getFull(id, { decrypt: false });
+      return [...(headers["x-forwarded-message-id"] || []).join(" ").matchAll(/<([^>]+)>/g)].map(x => x[1]);
+    }
+  },
+
   // Snoozed conversations, follow-up reminders and scheduled mail, kept by the add-on.
   async postponed() {
     return messenger.storage.local.get({ snoozed: {}, reminders: {}, scheduled: [] });
   },
   saveSnoozed: snoozed => messenger.storage.local.set({ snoozed }),
   scheduled: (action, id, at) => messenger.runtime.sendMessage({ scheduled: action, id, at }),
-  onPostponed(changed, sending) {
+  onPostponed(changed, sending, drafted) {
     messenger.storage.onChanged.addListener((changes, area) => {
       if (area === "local" && (changes.reminders || changes.scheduled)) changed();
       if (area === "session" && changes.undo?.newValue)
         sending(changes.undo.newValue.until, () => messenger.runtime.sendMessage({ undoSend: changes.undo.newValue.tabId }));
+      if (area === "session" && changes.drafted?.newValue) drafted(changes.drafted.newValue.kept);
     });
   },
 
@@ -257,5 +266,9 @@ const backend = {
     m.onMoved.addListener((from, to) => changed(from, to));
     m.onCopied.addListener((from, to) => changed(null, to));
     m.onDeleted.addListener(list => changed(list, null));
+    // Thunderbird does not report the copy of what was just sent, so the background part does.
+    messenger.storage.session.onChanged.addListener(async ({ sent }) => {
+      if (sent?.newValue) await changed(null, { messages: await Promise.all(sent.newValue.map(id => m.get(id))) });
+    });
   }
 };

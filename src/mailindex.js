@@ -40,7 +40,7 @@ const mailIndex = {
     this.enabled = enabled;
     this.progress = progress;
     if (enabled) await this.open();
-    await this.scan();
+    return this.scan();
   },
   // Folders can fill in after startup, when Thunderbird downloads or rebuilds them, so the scan is repeated
   // when a search begins and the last one is not recent.
@@ -57,6 +57,7 @@ const mailIndex = {
     this.ready = true;
     this.progress();
     this.read();
+    return list;
   },
 
   async open() {
@@ -166,7 +167,7 @@ const mailIndex = {
     return this.vocabulary;
   },
 
-  search(query, ignored, done) {
+  search(query, ignored) {
     if (!this.people) {
       const people = new Map();
       for (const m of this.messages.values())
@@ -178,7 +179,7 @@ const mailIndex = {
         }
       this.people = [...people.values()].sort((a, b) => b.count - a.count);
     }
-    this.conversations ||= buildConversations([...this.messages.values()], done, Date.now());
+    this.conversations ||= buildConversations([...this.messages.values()]);
     const parsed = parseQuery(query, { people: this.people, ignored, languages: [LANG, "en"] });
     const found = searchConversations(this.conversations, this.docs, parsed, () => this.words());
     // Somebody whose name is being typed can be turned into a sender filter with one click.

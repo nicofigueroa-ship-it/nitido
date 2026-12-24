@@ -163,6 +163,7 @@ messenger.runtime.onMessage.addListener(m => {
   if (m === "classic") return useClassic();
   if (m?.openNative) return openNative(m.openNative);
   if (m?.openClassic) return openClassic(m.openClassic, m.accountId);
+  if (m?.write) return writeActions[m.write](m);
   if (m?.schedule || m?.scheduled || m?.undoSend) return onScheduleMessage(m);
   return undefined;
 });

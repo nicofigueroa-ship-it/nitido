@@ -1,8 +1,6 @@
 // State, loading and keyboard of the main page. What it draws is in nav.js, list.js, reader.js and settings.js.
 const VIEWS = {
   inbox: { icon: "inbox", filter: c => (c.inInbox || c.back === "followUp") && !c.snoozed },
-  toReply: { icon: "reply", filter: c => c.toReply && !c.snoozed },
-  waiting: { icon: "waiting", filter: c => c.waiting && !c.snoozed },
   flagged: { icon: "flag", filter: c => c.flagged },
   later: { icon: "later", filter: c => c.snoozed } // only listed while there is something in it
 };
@@ -11,10 +9,13 @@ const FOLDER_ICONS = { sent: "send", drafts: "drafts", archives: "archive", tras
 const state = {
   accounts: [],
   view: "inbox",
-  folder: null,
+  inbox: null, // the inbox of one account, or null for all of them together
+  folder: null, // any other folder
   days: 60,
   shown: 100,
-  conversations: [],
+  conversations: [], // the ones of the open view
+  all: [], // the ones of every account, and of each inbox
+  inboxes: new Map(),
   results: null,
   query: "",
   openId: null,
@@ -31,6 +32,8 @@ const state = {
     main: true,
     classicButton: true,
     searchText: true,
+    ownWriter: true,
+    allAccounts: true,
     images: [],
     done: {},
     expanded: {}
@@ -51,12 +54,28 @@ const getBody = id => {
   return bodies.get(id);
 };
 
+const allInboxes = () => state.accounts.flatMap(a => a.folders.filter(f => f.use === "inbox"));
+// The same mail can be in two inboxes, so each one has its own conversations. Sent mail completes them.
+function inboxOf(folder, messages) {
+  const account = accountOf(folder.id);
+  const isOwn = m => m.from.email === account.email || account.folders.some(f => f.id === m.folder);
+  return addLater(buildConversations(messages.filter(m => m.mine || m.folder === folder.id))).filter(
+    c => c.messages.some(m => m.folder === folder.id) || isOwn(c.last)
+  );
+}
+const showInbox = () => (state.conversations = (state.inbox && state.inboxes.get(state.inbox.id)) || state.all);
+
 let loadTicket = 0;
 async function load() {
   const ticket = ++loadTicket;
-  const messages = await backend.load({ folderId: state.folder?.id, days: state.days });
+  const { folder, days } = state;
+  const [messages, inFolder] = await Promise.all([backend.load({ days }), folder && backend.load({ folderId: folder.id, days })]);
   if (ticket !== loadTicket) return;
-  state.conversations = addLater(buildConversations(messages, state.prefs.done));
+  state.all = addLater(buildConversations(messages));
+  state.inboxes = new Map(allInboxes().map(f => [f.id, inboxOf(f, messages)]));
+  if (!state.folder) showInbox();
+  else if (state.folder === folder) state.conversations = addLater(buildConversations(inFolder));
+  else return; // another folder was opened meanwhile, and its mail is on the way
   state.loading = false;
   if (state.query) runSearch();
   else render(true);
@@ -64,7 +83,7 @@ async function load() {
 function runSearch() {
   if (mailIndex.ready) {
     // Snoozed mail is found too, with its original date.
-    state.found = mailIndex.search(state.query, state.ignored, state.prefs.done);
+    state.found = mailIndex.search(state.query, state.ignored);
     state.results = state.found.results.map(r => r.c);
     state.hits = new Map(state.found.results.map(r => [r.c.id, r.hit]));
   }
@@ -167,19 +186,23 @@ function render(keepReader) {
   else renderCommands(c);
 }
 
-function go(view, folder = null) {
-  const refetch = state.folder || folder;
-  Object.assign(state, { view, folder, openId: null, shown: 100, results: null, found: null, query: "" });
+// Opens a view, or a folder of an account. An inbox is a view too: it shows the answers sent from any folder.
+function go(view, place = null) {
+  const inbox = place?.use === "inbox" ? place : null;
+  const folder = inbox ? null : place;
+  Object.assign(state, { view, inbox, folder, openId: null, shown: 100, results: null, found: null, query: "" });
   state.ignored.clear();
   state.checked.clear();
   ui.search.value = "";
-  if (refetch) {
+  if (folder) {
     state.loading = true;
     state.conversations = [];
-  }
+  } else showInbox();
   render();
-  if (refetch) load().catch(fail);
+  if (folder) load().catch(fail);
 }
+// Where Nítido opens: all the inboxes together or, without that section, the first one.
+const goHome = () => go("inbox", state.prefs.allAccounts ? null : allInboxes()[0]);
 
 function open(c) {
   state.openId = c.id;
@@ -231,11 +254,11 @@ document.addEventListener("keydown", e => {
     j: () => move(1),
     k: () => move(-1),
     "/": () => ui.search.focus(),
-    c: () => backend.compose().catch(fail),
+    c: () => act.write("new"),
     Escape: close,
     e: () => c && act.archive([c]),
-    r: () => c && act.reply(c, false),
-    a: () => c && act.reply(c, true),
+    r: () => c && act.write("reply", c),
+    a: () => c && act.write("replyAll", c),
     s: () => c && act.flag(c),
     v: () => {
       const some = list.filter(x => state.checked.has(x.id));
@@ -272,9 +295,13 @@ addEventListener("resize", () => {
   if (inTab && state.prefs.main) return void backend.ownWindow(); // this tab is about to be replaced by the window
   state.accounts = await backend.accounts();
   state.postponed = await backend.postponed();
-  render();
+  goHome();
   await load();
-  backend.onPostponed(() => refreshLater().catch(fail), showSending);
+  backend.onPostponed(
+    () => refreshLater().catch(fail),
+    showSending,
+    kept => toast(kept ? T.w.kept : T.w.discarded)
+  );
   askAboutMissed();
   backend.onChange((removed, added, accounts) => {
     if (accounts) {
@@ -285,6 +312,7 @@ addEventListener("resize", () => {
       mailIndex.remove(removed);
       mailIndex.add(added);
       mailIndex.read();
+      forwards.add(added).catch(e => console.error(e));
     }
     reload();
   });
@@ -297,5 +325,6 @@ addEventListener("resize", () => {
         runSearch();
       }
     })
+    .then(list => forwards.start(list))
     .catch(e => console.error(e));
 })().catch(fail);

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0
+
+- A window of its own to write in, with recipients as chips, formatting, attachments and automatic drafts. Thunderbird still keeps the message and sends it, and its own window is one click away.
+- Signatures: several, one for each address, and a choice while writing. They open from the left side, like Rules, which leads to Thunderbird's message filters.
+- Forwarded mail shows a blue arrow, and to whom and when it was forwarded.
+- "To reply" and "Waiting for reply" are gone: nothing is sorted by guessing.
+- The inbox of each account counts its unread mail and shows your answers. The section of all accounts can be hidden.
+- Conversations can be dragged to a folder, and restored from the trash.
+- Fixed: a scheduled message that could not be sent was taken as sent, and its draft was deleted.
+
 ## 0.7.5
 
 - Replies are written in Thunderbird's compose window only. The text box under a conversation is gone.

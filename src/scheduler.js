@@ -52,9 +52,26 @@ async function schedule({ tabId, at, remindDays }) {
   await messenger.tabs.remove(tabId);
 }
 
+// Opens a draft as a new message. The old draft is dropped once the new one is saved or sent.
 async function openDraft(item) {
   const draft = await findDraft(item);
-  return draft && messenger.compose.beginNew(draft.id, { identityId: item.identityId });
+  if (!draft) return null;
+  const tab = await messenger.compose.beginNew(draft.id, item.identityId ? { identityId: item.identityId } : {});
+  await messenger.storage.session.set({ [`draft:${tab.id}`]: { draft: item.draft, folderId: item.folderId } });
+  return tab;
+}
+
+// Thunderbird reports a failed sending like a good one, only without the id of a sent message.
+const hasLeft = result => !!result && !result.error && (!!result.headerMessageId || result.mode === "sendLater");
+
+// The window cannot close while it shows why the sending failed, so it is shown until that is read.
+async function closeFailed(tabId) {
+  for (let seconds = 0; seconds < 600; seconds++) {
+    await messenger.tabs.remove(tabId).catch(() => {});
+    await sleep(1000);
+    if (!(await messenger.tabs.get(tabId).catch(() => null))) return;
+    if (!seconds) await showNative(tabId);
+  }
 }
 
 const automatic = new Set(); // compose tabs that this script is sending by itself
@@ -67,16 +84,16 @@ async function sendScheduled(item) {
     automatic.add(tab.id);
     await messenger.windows.update(tab.windowId, { state: "minimized" }).catch(() => {});
     if (item.remindDays) await messenger.storage.session.set({ [`remind:${tab.id}`]: item.remindDays });
-    await messenger.compose.sendMessage(tab.id, { mode: "sendNow" });
+    if (!hasLeft(await messenger.compose.sendMessage(tab.id, { mode: "sendNow" }))) throw new Error("The mail did not leave");
   } catch (e) {
     console.error(e);
-    if (tab) await messenger.tabs.remove(tab.id).catch(() => {});
-    return change(item.id, { status: "failed" });
+    await change(item.id, { status: "failed" });
+    if (tab) closeFailed(tab.id).catch(console.error); // not awaited: other mail may be due
+    return undefined;
   } finally {
     if (tab) automatic.delete(tab.id);
   }
   await change(item.id, null);
-  await dropDraft(item).catch(e => console.error(e));
 }
 
 async function runDue() {
@@ -124,7 +141,7 @@ const scheduleActions = {
   async edit(item) {
     await this.cancel(item);
     const tab = await openDraft(item);
-    if (tab) await messenger.storage.session.set({ [`draft:${tab.id}`]: item });
+    if (tab) await openWriter(tab, "draft");
   }
 };
 
@@ -132,11 +149,14 @@ const scheduleActions = {
 const undoable = new Map();
 messenger.compose.onBeforeSend.addListener(async tab => {
   if (automatic.has(tab.id)) return {};
+  const isWritten = sending.has(tab.id); // in Nítido's window, which comes back by itself after "undo"
+  if (isWritten) showIfSlow(tab.id, 0);
   const { windowId } = await messenger.storage.session.get("windowId");
   const { undoSeconds = 10 } = (await messenger.storage.local.get("prefs")).prefs || {};
   if (windowId === undefined || !undoSeconds) return {}; // the button to undo is in Nítido's window
   await messenger.windows.update(tab.windowId, { state: "minimized" }).catch(() => {});
   await messenger.windows.update(windowId, { focused: true }).catch(() => {});
+  if (isWritten) showIfSlow(tab.id, undoSeconds * 1000);
   const undone = await new Promise(resolve => {
     undoable.set(tab.id, resolve);
     setTimeout(resolve, undoSeconds * 1000, false);
@@ -144,13 +164,14 @@ messenger.compose.onBeforeSend.addListener(async tab => {
   });
   undoable.delete(tab.id);
   if (!undone) return {};
-  await messenger.windows.update(tab.windowId, { state: "normal", focused: true }).catch(() => {});
+  if (!isWritten) await messenger.windows.update(tab.windowId, { state: "normal", focused: true }).catch(() => {});
   return { cancel: true };
 });
 
 const forgetTab = tabId => messenger.storage.session.remove([`remind:${tabId}`, `draft:${tabId}`]);
 messenger.compose.onAfterSend.addListener(async (tab, info) => {
-  if (info.error) return;
+  if (!hasLeft(info)) return;
+  await messenger.storage.session.set({ sent: info.messages.map(m => m.id) });
   const { [`remind:${tab.id}`]: days, [`draft:${tab.id}`]: old } = await messenger.storage.session.get([
     `remind:${tab.id}`,
     `draft:${tab.id}`

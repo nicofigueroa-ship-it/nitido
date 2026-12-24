@@ -1,4 +1,4 @@
-// Small helpers to build elements, shared by the main page and the panel in the compose window.
+// Small helpers shared by every page of Nítido.
 const $ = (tag, props = {}, ...children) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -25,6 +25,22 @@ const icon = name => {
 };
 const iconButton = (name, label, onclick, cls = "icon") =>
   $("button", { class: cls, title: label, "aria-label": label, onclick }, icon(name));
+
+const fold = s =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+// Light text means a dark theme, whichever way it was chosen.
+const isDark = () => Number(getComputedStyle(document.body).color.match(/\d+/)[0]) > 128;
+const size = n => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
+const readAsDataUrl = file =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 
 // Dialogs exist only while they are open. `light` ones also close with a click outside.
 function showDialog(dialog, light) {

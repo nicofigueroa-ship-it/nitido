@@ -16,7 +16,9 @@ Kept here so that anyone can correct them. The store does not accept external li
 Nítido changes how you read and answer mail in Thunderbird. Your accounts, folders and settings stay exactly as they are, and one button brings the classic view back.
 
 - Whole conversations, with what you sent and what you received together.
-- "To reply" and "Waiting for reply", so nothing is forgotten.
+- An inbox for all accounts, which you can hide, and one for each account. Nothing is sorted by guessing.
+- A clean window to write in, with drafts saved as you type and a signature for each address.
+- See at a glance what you forwarded, to whom and when.
 - Search inside messages and attachment names. Write "invoices from irene last month" and it understands.
 - Snooze a message, send later, undo a sending, or be reminded when nobody answers.
 - Every action in one menu that you can search, and full keyboard use.
@@ -35,7 +37,9 @@ Good to know: calendar, contacts and account settings open in the classic view. 
 Nítido cambia la forma de leer y responder correos en Thunderbird. Tus cuentas, carpetas y ajustes quedan tal como están, y un botón te devuelve a la vista clásica.
 
 - Conversaciones completas, con lo que enviaste y lo que recibiste en un solo lugar.
-- «Por responder» y «Esperando respuesta», para que nada se olvide.
+- Una bandeja para todas las cuentas, que puedes ocultar, y una por cuenta. Nada se clasifica adivinando.
+- Una ventana sencilla para redactar, con borradores automáticos y una firma para cada dirección.
+- Ve de inmediato qué reenviaste, a quién y cuándo.
 - Búsqueda dentro de los correos y en los nombres de los adjuntos. Escribe «facturas de irene el mes pasado» y lo entiende.
 - Pospón un correo, prográmalo para después, deshaz un envío o recibe un aviso si nadie responde.
 - Todas las acciones en un menú con buscador, y uso completo con el teclado.
@@ -49,5 +53,5 @@ Conviene saber: el calendario, los contactos y los ajustes de cuentas se abren e
 
 - No Experiments, no libraries, no build step: the package is the content of `src/`. `icons.js` holds paths of Fluent UI System Icons (MIT), written by `tools/icons.py`.
 - No account or service is needed to test. Any mail account in Thunderbird works.
-- `compose.send` sends scheduled messages at the time the user chose. `compose.save` keeps them as drafts until then. `messagesDelete` moves mail to the trash and removes the draft of a scheduled message once it was sent.
+- `compose.send` sends what the user writes in Nítido's window when they press Send, and scheduled messages at the time they chose. `compose.save` keeps drafts. `messagesDelete` moves mail to the trash and removes the draft of a scheduled message once it was sent.
 - HTML mail is shown in a sandboxed iframe with a Content Security Policy that blocks scripts and, until the user allows them, remote images.

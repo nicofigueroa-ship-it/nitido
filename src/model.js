@@ -9,6 +9,15 @@ function parseAddress(raw) {
   return { email, name: (m && m[1].trim()) || email.split("@")[0] || "?" };
 }
 
+// "Pérez, Juan" <juan@x.cl>; ana@x.cl -> one text for each address. Commas inside quotes do not separate.
+const splitAddresses = text => (text.match(/(?:"[^"]*"|[^",;\n])+/g) || []).map(t => t.trim()).filter(Boolean);
+const isEmail = email => /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:.]{2,}$/.test(email);
+// The way Thunderbird expects an address, with quotes around a name that has marks of its own.
+const formatAddress = ({ name, email }) =>
+  !name || name === email.split("@")[0]
+    ? email
+    : `${/[",;:<>()@[\]\\.]/.test(name) ? `"${name.replace(/["\\]/g, "")}"` : name} <${email}>`;
+
 const baseSubject = s =>
   (s || "")
     .replace(/^(\s*(re|rv|fw|fwd|enc|aw|antw|wg|tr|res|r|rif|i)(\[\d+\])?\s*:\s*)+/i, "")
@@ -17,7 +26,7 @@ const baseSubject = s =>
 
 // Thunderbird's message list does not expose the References header, so conversations are
 // matched by subject, a shared participant and a gap of at most 30 days.
-function buildConversations(messages, done = {}, now = Date.now()) {
+function buildConversations(messages) {
   const writtenTo = new Set(messages.filter(m => m.mine).flatMap(m => m.to.map(a => a.email)));
   const bySubject = new Map();
   const all = [];
@@ -38,12 +47,6 @@ function buildConversations(messages, done = {}, now = Date.now()) {
     conv.last = m;
     for (const a of [...(m.mine ? [] : [m.from]), ...m.to]) if (!a.self) conv.others.add(a.email);
   }
-  // Someone who starts three or more conversations and never gets a reply is not waiting for one.
-  const started = new Map();
-  for (const c of all) {
-    const first = c.messages[0];
-    if (!first.mine) started.set(first.from.email, (started.get(first.from.email) || 0) + 1);
-  }
   for (const c of all) {
     const received = c.messages.filter(m => !m.mine);
     c.subject = c.messages[0].subject;
@@ -52,13 +55,9 @@ function buildConversations(messages, done = {}, now = Date.now()) {
     c.flagged = c.messages.some(m => m.flagged);
     c.inInbox = received.some(m => m.inInbox);
     const sender = received.at(-1)?.from;
-    const unknown = !!sender && !sender.self && !writtenTo.has(sender.email);
-    c.auto = unknown && AUTO.test(sender.email);
-    const oneWay = c.auto || (unknown && started.get(sender.email) >= 3);
-    const pending = !done[c.last.headerId] && now - c.date < 30 * DAY;
-    c.toReply = pending && c.inInbox && !c.last.mine && !oneWay && c.last.direct !== false; // copied-in mail rarely needs an answer
-    c.waiting = pending && c.last.mine && c.others.size > 0;
+    c.auto = !!sender && !sender.self && !writtenTo.has(sender.email) && AUTO.test(sender.email); // the search puts these last
   }
   return all.sort((a, b) => b.date - a.date);
 }
-if (typeof module !== "undefined") module.exports = { buildConversations, parseAddress, baseSubject, AUTO };
+if (typeof module !== "undefined")
+  module.exports = { buildConversations, parseAddress, splitAddresses, isEmail, formatAddress, baseSubject, AUTO };

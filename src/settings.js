@@ -63,6 +63,21 @@ function openSettings() {
       }),
       T.showClassic
     ),
+    $("h3", {}, T.folders),
+    $(
+      "label",
+      { class: "option" },
+      $("input", {
+        type: "checkbox",
+        checked: state.prefs.allAccounts,
+        onchange: e => {
+          state.prefs.allAccounts = e.target.checked;
+          savePrefs();
+          goHome();
+        }
+      }),
+      $("span", {}, T.allAccounts, $("small", {}, T.allAccountsInfo))
+    ),
     $("h3", {}, T.search2),
     $(
       "label",
@@ -77,6 +92,20 @@ function openSettings() {
         }
       }),
       $("span", {}, T.searchText, $("small", {}, T.searchTextInfo))
+    ),
+    $("h3", {}, T.compose),
+    $(
+      "label",
+      { class: "option" },
+      $("input", {
+        type: "checkbox",
+        checked: state.prefs.ownWriter,
+        onchange: e => {
+          state.prefs.ownWriter = e.target.checked;
+          savePrefs();
+        }
+      }),
+      $("span", {}, T.w.writer, $("small", {}, T.w.writerInfo))
     ),
     $("h3", {}, T.undoSend),
     $(

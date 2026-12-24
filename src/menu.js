@@ -15,11 +15,19 @@ function commands() {
     {
       group: some && !one ? `${picked.length} ${T.selected}` : M.conversation,
       items: [
-        { label: T.replyAll, icon: "replyAll", key: "A", on: one, hidden: true, run: () => act.reply(one, true) },
-        { label: T.reply, icon: "reply", key: "R", on: one, hidden: true, run: () => act.reply(one, false) },
-        { label: T.forward, icon: "forward", on: one, hidden: true, run: () => backend.forward(one.last.id).catch(fail) },
+        { label: T.replyAll, icon: "replyAll", key: "A", on: one, hidden: true, run: () => act.write("replyAll", one) },
+        { label: T.reply, icon: "reply", key: "R", on: one, hidden: true, run: () => act.write("reply", one) },
+        { label: T.forward, icon: "forward", on: one, hidden: true, run: () => act.write("forward", one) },
         { label: T.archive, icon: "archive", key: "E", on: some, hidden: true, run: () => act.archive(picked) },
         { label: T.remove, icon: "remove", key: M.del, on: some, hidden: true, run: () => act.remove(picked) },
+        inTrash() && {
+          label: T.restore,
+          icon: "restore",
+          on: some,
+          hidden: true,
+          words: M.restoreWords,
+          run: () => act.restore(picked)
+        },
         { label: T.markRead, icon: "read", on: some, hidden: true, run: () => act.read(picked, true) },
         { label: T.markUnread, icon: "unread", on: some, hidden: true, run: () => act.read(picked, false) },
         { label: T.l.snooze, icon: "snooze", key: "P", on: some, hidden: true, run: () => openSnooze(picked) },
@@ -33,7 +41,7 @@ function commands() {
           run: () => backend.saveMessage(one.last.id, one.subject).catch(fail)
         },
         { label: M.native, icon: "print", on: one, words: M.nativeWords, run: () => backend.openNative(one.last.id).catch(fail) }
-      ]
+      ].filter(Boolean)
     },
     {
       group: M.list,
@@ -45,7 +53,7 @@ function commands() {
           on: true,
           hidden: true,
           words: M.composeWords,
-          run: () => backend.compose().catch(fail)
+          run: () => act.write("new")
         },
         { label: T.checkMail, icon: "sync", key: "F5", on: !state.checking, words: M.checkWords, run: checkMail },
         { label: M.selectAll, icon: "selectAll", key: "Ctrl+A", on: list.length, words: M.selectWords, run: selectAll },
@@ -69,7 +77,7 @@ function commands() {
           icon: "filter",
           on: state.accounts.length,
           words: M.filtersWords,
-          run: () => backend.openAccount(accountOf(state.folder?.id || current()?.last.folder).id).catch(fail)
+          run: openRules
         },
         { label: M.calendar, icon: "calendar", on: true, words: M.calendarWords, run: classic("calendar") },
         { label: M.contacts, icon: "contacts", on: true, words: M.contactsWords, run: classic("addressbook") },
@@ -82,6 +90,13 @@ function commands() {
       group: "Nítido",
       items: [
         { label: M.shortcuts, icon: "keyboard", on: true, words: M.shortcutsWords, run: openShortcuts },
+        {
+          label: T.w.signatures,
+          icon: "signature",
+          on: true,
+          words: M.signatureWords,
+          run: () => openSignatures().catch(fail)
+        },
         { label: T.settings, icon: "settings", on: true, words: M.settingsWords, run: openSettings }
       ]
     }
@@ -128,11 +143,6 @@ function picker(cls, placeholder, fill) {
   input.focus();
 }
 // "Configuración" is found by typing "configuracion".
-const fold = s =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
 const matches = (text, words) => {
   const t = fold(text);
   return words.every(w => t.includes(w));

@@ -1,6 +1,14 @@
 // node tools/test.js
 const assert = require("assert");
-const { buildConversations, parseAddress, baseSubject, AUTO } = require("../src/model.js");
+const {
+  buildConversations,
+  parseAddress,
+  splitAddresses,
+  isEmail,
+  formatAddress,
+  baseSubject,
+  AUTO
+} = require("../src/model.js");
 const now = Date.now(),
   H = 36e5;
 const me = { email: "yo@x.cl", name: "Yo", self: true },
@@ -20,31 +28,31 @@ const msg = (from, to, subject, h, extra = {}) => ({
   inInbox: !from.self,
   ...extra
 });
-let c = buildConversations(
-  [msg(ana, [me], "Hola", 5), msg(me, [ana], "Re: Hola", 4), msg(ana, [me], "RV: Re: hola", 3, { read: false })],
-  {},
-  now
-);
+let c = buildConversations([
+  msg(ana, [me], "Hola", 5),
+  msg(me, [ana], "Re: Hola", 4),
+  msg(ana, [me], "RV: Re: hola", 3, { read: false })
+]);
 assert.equal(c.length, 1);
-assert(c[0].toReply && c[0].unread && !c[0].waiting);
-c = buildConversations([msg(ana, [me], "Hola", 5), msg(me, [ana], "Re: Hola", 4)], {}, now);
-assert(c[0].waiting && !c[0].toReply);
-assert(!buildConversations([msg(me, [ana], "Hola", 4)], { ["h" + n]: 1 }, now)[0].waiting);
-c = buildConversations([msg(bot, [me], "Cartola", 5)], {}, now);
-assert(c[0].auto && !c[0].toReply);
-assert.equal(buildConversations([msg(ana, [me], "Hola", 5), msg(bot, [me], "Hola", 4)], {}, now).length, 2);
-assert.equal(buildConversations([msg(ana, [me], "", 5), msg(ana, [me], "", 4)], {}, now).length, 2);
-assert.equal(buildConversations([msg(ana, [me], "Cuenta", 24 * 40), msg(ana, [me], "Cuenta", 1)], {}, now).length, 2);
+assert(c[0].unread && c[0].inInbox && !c[0].auto);
+c = buildConversations([msg(bot, [me], "Cartola", 5)]);
+assert(c[0].auto);
+assert.equal(buildConversations([msg(ana, [me], "Hola", 5), msg(bot, [me], "Hola", 4)]).length, 2);
+assert.equal(buildConversations([msg(ana, [me], "", 5), msg(ana, [me], "", 4)]).length, 2);
+assert.equal(buildConversations([msg(ana, [me], "Cuenta", 24 * 40), msg(ana, [me], "Cuenta", 1)]).length, 2);
 const dup = msg(ana, [me], "Copia", 2);
-assert.equal(buildConversations([dup, { ...dup, id: 999 }], {}, now)[0].messages.length, 1);
+assert.equal(buildConversations([dup, { ...dup, id: 999 }])[0].messages.length, 1);
 assert.deepEqual(parseAddress('"Pérez, Ana" <Ana@X.cl>'), { email: "ana@x.cl", name: "Pérez, Ana" });
+const typed = '"Pérez, Ana" <ana@x.cl>; eva@y.cl,, Luz <luz@x.cl>\n';
+assert.deepEqual(splitAddresses(typed), ['"Pérez, Ana" <ana@x.cl>', "eva@y.cl", "Luz <luz@x.cl>"]);
+assert.deepEqual(splitAddresses(typed).map(parseAddress).map(formatAddress), splitAddresses(typed));
+assert(isEmail("ana.p+1@mail.x.cl") && !["ana", "ana@x", "a b@x.cl", "ana@x.c", "ana@x.cl>"].some(isEmail));
 assert.equal(baseSubject("Re: RV: Fwd: Plan"), "plan");
 assert(!AUTO.test("newsom@x.cl") && !AUTO.test("ana.alertas.perez@x.cl") === false && AUTO.test("notificaciones@x.cl"));
 const eva = { email: "eva@y.cl", name: "Eva" };
 const bulk = ["a", "b", "c"].map((t, i) => msg(eva, [me], t, i + 1));
-assert(buildConversations(bulk, {}, now).every(c => !c.auto && !c.toReply)); // stays with people, but waits for no reply
-assert(buildConversations([...bulk, msg(me, [eva], "Re: a", 0.5)], {}, now).every(c => !c.auto));
-assert(!buildConversations([msg(ana, [me], "Copia", 1, { direct: false })], {}, now)[0].toReply);
+assert(buildConversations(bulk).every(c => !c.auto));
+assert(buildConversations([...bulk, msg(me, [eva], "Re: a", 0.5)]).every(c => !c.auto));
 
 // Search
 const S = require("../src/search.js");
@@ -75,11 +83,7 @@ const docs = new Map(
     }
   ])
 );
-const convs = buildConversations(
-  mails.map(m => m[0]),
-  {},
-  +at
-);
+const convs = buildConversations(mails.map(m => m[0]));
 const vocabulary = new Map([
   ["factura", 3],
   ["facturas", 2],
@@ -168,7 +172,7 @@ const base = () => [
   msg(me, [ana], "Dos", 0, { headerId: "d1", date: 2000 })
 ];
 const lateOf = (list, extra, t = 5000) =>
-  Object.fromEntries(L.applyLater(buildConversations(list, {}, t), extra, t).map(c => [c.subject, c]));
+  Object.fromEntries(L.applyLater(buildConversations(list), extra, t).map(c => [c.subject, c]));
 assert.equal(lateOf(base(), { snoozed: { u1: 9000 } }).Uno.snoozed, 9000);
 assert.equal(lateOf(base(), { snoozed: { u1: 4000 } }).Uno.back, "snooze");
 assert.equal(lateOf(base(), { snoozed: { u1: 4000 } }).Uno.date, 4000);

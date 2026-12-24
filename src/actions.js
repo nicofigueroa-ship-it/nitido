@@ -50,6 +50,11 @@ async function checkMail() {
   renderList();
 }
 
+// Mail from the user stays where it is, except in its own folder.
+const movable = (convs, folder) =>
+  convs.flatMap(c => c.messages.filter(m => m.folder !== folder.id && (state.folder || !m.mine)).map(m => m.id));
+const inTrash = () => state.folder?.use === "trash" && !state.results;
+
 const act = {
   archive(convs) {
     const ids = convs.flatMap(c => c.messages.filter(m => state.folder || m.inInbox).map(m => m.id));
@@ -97,9 +102,27 @@ const act = {
       .catch(fail);
   },
   move(convs, folder, text = T.m.moved(folderName(folder)), run) {
-    const ids = convs.flatMap(c => c.messages.filter(m => m.folder !== folder.id && (state.folder || !m.mine)).map(m => m.id));
+    const ids = movable(convs, folder);
     if (ids.length)
       withUndo(convs, text, () => (run ? run(ids) : backend.move(ids, folder.id)).finally(settle(convs)).then(load));
+  },
+  // From the trash back to the inbox, or to the sent mail or the drafts. Thunderbird does not keep where it was.
+  restore(convs) {
+    withUndo(convs, convs.length > 1 ? `${convs.length} ${T.restoredN}` : T.restored, async () => {
+      try {
+        const folders = new Map();
+        for (const m of convs.flatMap(c => c.messages)) {
+          const use = !m.mine ? "inbox" : (await backend.wasDraft(m.id).catch(() => false)) ? "drafts" : "sent";
+          const home = [accountOf(m.folder), ...state.accounts].flatMap(a => a.folders).find(f => f.use === use);
+          if (!home) throw new Error(`There is no folder for ${use}`);
+          folders.set(home.id, [...(folders.get(home.id) || []), m.id]);
+        }
+        for (const [id, ids] of folders) await backend.move(ids, id);
+      } finally {
+        settle(convs)();
+        await load();
+      }
+    });
   },
   junk(convs, on) {
     const account = accountOf(convs[0].last.folder);
@@ -126,26 +149,23 @@ const act = {
     toast(T.m.allReadDone, () => set(false));
     await set(true);
   },
+  // Ends the reminder of a sent mail that nobody answered.
   done(c) {
     const key = c.last.headerId;
-    const was = { toReply: c.toReply, waiting: c.waiting, back: c.back };
-    const old = Date.now() - 90 * DAY; // long after a pending conversation or a reminder would have expired
+    const old = Date.now() - 90 * DAY; // long after a reminder would have expired
     state.prefs.done = Object.fromEntries(Object.entries(state.prefs.done).filter(([, at]) => at > old));
     state.prefs.done[key] = Date.now();
-    c.toReply = c.waiting = false;
-    if (c.back === "followUp") c.back = null;
+    c.back = null;
     savePrefs();
     render();
     toast(T.dismissed, () => {
       delete state.prefs.done[key];
-      Object.assign(c, was);
+      c.back = "followUp";
       savePrefs();
       render();
     });
   },
-  reply(c, all) {
-    return backend.reply(c.last.id, all).catch(fail);
-  }
+  write: (kind, c) => backend.write(kind, c?.last.id).catch(fail)
 };
 const savePrefs = () => backend.savePrefs(state.prefs);
 

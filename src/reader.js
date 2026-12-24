@@ -71,9 +71,6 @@ function htmlFrame(html, dark, allowRemote) {
   };
 }
 
-// Light text means a dark theme, whichever way it was chosen.
-const isDark = () => Number(getComputedStyle(document.body).color.match(/\d+/)[0]) > 128;
-const size = n => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 async function fillMessage(m, el, showRemote) {
   let b;
   try {
@@ -172,11 +169,16 @@ function renderCommands(c) {
     "div",
     { class: "cmds" },
     single && iconButton("back", T.back, close),
-    cmd("replyAll", T.replyAll, () => act.reply(c, true)),
-    cmd("reply", T.reply, () => act.reply(c, false), true),
-    cmd("forward", T.forward, () => backend.forward(c.last.id).catch(fail), true),
+    inTrash() && cmd("restore", T.restore, () => act.restore([c])),
+    ...(c.last.isDraft
+      ? [cmd("compose", T.w.edit, () => act.write("edit", c))]
+      : [
+          cmd("replyAll", T.replyAll, () => act.write("replyAll", c)),
+          cmd("reply", T.reply, () => act.write("reply", c), true),
+          cmd("forward", T.forward, () => act.write("forward", c), true)
+        ]),
     $("div", { class: "gap" }),
-    c.toReply || c.waiting || c.back === "followUp" ? iconButton("done", T.done, () => act.done(c)) : null,
+    c.back === "followUp" ? iconButton("done", T.done, () => act.done(c)) : null,
     iconButton("archive", T.archive, () => act.archive([c])),
     iconButton("remove", T.remove, () => act.remove([c])),
     iconButton("snooze", T.l.snooze, () => openSnooze([c])),
@@ -238,16 +240,22 @@ function renderReader() {
       $("time", {}, fFull(m.date)),
       $("em", {}, `${T.to} ${m.to.map(a => (a.self ? T.toMe : a.name)).join(", ")}`)
     );
-    thread.append($("article", { class: "msg" + (m.mine ? " mine" : "") }, head, content));
+    const forwarded = $("div", { class: "forwarded", "data-id": m.headerId }, icon("forward"), $("span"));
+    thread.append($("article", { class: "msg" + (m.mine ? " mine" : "") }, head, forwarded, content));
     toggle(m.id === ((state.results && state.hits.get(c.id)) || c.last.id));
   });
   thread.append(
     $(
       "div",
       { class: "answer" },
-      $("button", { class: "primary", onclick: () => act.reply(c, true) }, icon("replyAll"), T.replyAll),
-      $("button", { class: "plain", onclick: () => act.reply(c, false) }, icon("reply"), T.reply)
+      ...(c.last.isDraft
+        ? [$("button", { class: "primary", onclick: () => act.write("edit", c) }, icon("compose"), T.w.edit)]
+        : [
+            $("button", { class: "primary", onclick: () => act.write("replyAll", c) }, icon("replyAll"), T.replyAll),
+            $("button", { class: "plain", onclick: () => act.write("reply", c) }, icon("reply"), T.reply)
+          ])
     )
   );
   ui.reader.replaceChildren(renderCommands(c), thread);
+  forwards.draw();
 }

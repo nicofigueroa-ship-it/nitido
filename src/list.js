@@ -41,18 +41,7 @@ function renderList() {
   ui.rows = $("div", { class: "rows" });
   if (state.loading) ui.rows.append($("p", { class: "empty" }, T.loading));
   else if (state.query && !mailIndex.ready) ui.rows.append($("p", { class: "empty" }, T.s.preparing));
-  else if (!list.length)
-    ui.rows.append(
-      $(
-        "p",
-        { class: "empty" },
-        state.query
-          ? T.s.none
-          : state.query || state.folder
-            ? T.empty
-            : { toReply: T.emptyReply, waiting: T.emptyWaiting }[state.view] || T.empty
-      )
-    );
+  else if (!list.length) ui.rows.append($("p", { class: "empty" }, state.query ? T.s.none : T.empty));
   let group,
     best = 0;
   const inLater = state.view === "later" && !state.folder && !state.results;
@@ -110,6 +99,7 @@ function renderList() {
       ...(checked.length
         ? [
             $("h1", {}, `${checked.length} ${T.selected}`),
+            inTrash() && iconButton("restore", T.restore, () => act.restore(checked)),
             iconButton("archive", T.archive, () => act.archive(checked)),
             iconButton("remove", T.remove, () => act.remove(checked)),
             iconButton("snooze", T.l.snooze, () => openSnooze(checked)),
@@ -234,6 +224,7 @@ async function fillPreview(el) {
 const showPreview = (el, text) =>
   el.replaceChildren(...(state.query && state.found ? marked(excerpt(text, state.found.words)) : [text.slice(0, 200)]));
 function row(c) {
+  const forwarded = c.messages.map(forwards.text).filter(Boolean).join("\n");
   const shownId = (state.results && state.hits.get(c.id)) || c.last.id;
   const preview = $("div", { class: "preview", "data-id": shownId }, "\u00a0");
   const chasing = c.back === "followUp" && !state.results;
@@ -242,7 +233,6 @@ function row(c) {
     preview.classList.add("chase");
   } else if (previews.has(shownId)) showPreview(preview, previews.get(shownId));
   else watcher.observe(preview);
-  const pending = !state.folder && !state.results && (state.view === "toReply" || state.view === "waiting");
   const stop = fn => e => {
     e.stopPropagation();
     fn();
@@ -265,6 +255,8 @@ function row(c) {
       role: "button",
       tabindex: 0,
       "data-conv": c.id,
+      draggable: "true",
+      ondragstart: e => startDrag(e, c),
       onclick: () => open(c),
       onkeydown: e => {
         if (e.key === "Enter" && e.target === e.currentTarget) open(c);
@@ -281,23 +273,26 @@ function row(c) {
         class: "date",
         title: c.back === "snooze" ? T.l.back(fFull(c.date)) : c.remindAt ? T.l.remindOn(fFull(c.remindAt)) : undefined
       },
+      forwarded ? $("span", { class: "sent-on", title: forwarded }, icon("forward")) : null,
       c.back || c.remindAt ? icon("snooze") : null,
-      c.snoozed && !state.results
-        ? fFull(c.snoozed)
-        : pending && daysAgo(c.date) > 0
-          ? T.days(daysAgo(c.date))
-          : shortDate(c.date)
+      c.snoozed && !state.results ? fFull(c.snoozed) : shortDate(c.date)
     ),
     $(
       "div",
       { class: "acts" },
-      pending || chasing
+      chasing
         ? iconButton(
             "done",
             T.done,
             stop(() => act.done(c))
           )
         : null,
+      inTrash() &&
+        iconButton(
+          "restore",
+          T.restore,
+          stop(() => act.restore([c]))
+        ),
       iconButton(
         "archive",
         T.archive,
@@ -313,7 +308,7 @@ function row(c) {
         T.l.snooze,
         stop(() => openSnooze([c]))
       ),
-      pending || chasing
+      chasing
         ? null
         : iconButton(
             c.unread ? "read" : "unread",
