@@ -11,6 +11,7 @@ Kept here so that anyone can correct them. The link to the source goes in the fi
 - Homepage: https://github.com/nicofigueroa-ship-it/nitido
 - Support site: https://github.com/nicofigueroa-ship-it/nitido/issues
 - Mark as experimental: yes
+- Screenshots: `docs/screenshots/en-*.png`, in the order of their names
 
 ## English
 

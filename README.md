@@ -4,7 +4,7 @@ Una interfaz de correo moderna para Thunderbird: conversaciones completas, busca
 
 A modern mail interface for Thunderbird. It is not affiliated with Mozilla or Thunderbird.
 
-![Nítido with invented mail](docs/screenshots/en-1-conversation.png)
+![Before: the classic view of Thunderbird. After: the same invented mail in Nítido](docs/screenshots/en-0-before-after.png)
 
 ## What it does
 
