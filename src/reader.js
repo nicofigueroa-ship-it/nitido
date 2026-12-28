@@ -54,10 +54,11 @@ function htmlFrame(html, dark, allowRemote) {
     fit();
     new ResizeObserver(fit).observe(frame.parentElement);
     frame.contentDocument.addEventListener("click", e => {
-      const a = e.target.closest?.("a[href]");
+      const a = e.target.closest?.("a[href], area[href]");
       if (!a) return;
       e.preventDefault();
       if (/^https?:/i.test(a.href)) backend.openLink(a.href);
+      else if (/^mailto:/i.test(a.href)) backend.writeTo(a.href).catch(fail);
     });
   });
   return {

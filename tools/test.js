@@ -5,6 +5,7 @@ const {
   parseAddress,
   splitAddresses,
   isEmail,
+  parseMailto,
   formatAddress,
   baseSubject,
   sortFolders,
@@ -365,4 +366,51 @@ for (const l in STRINGS) assert.deepEqual(shape(STRINGS[l]), shape(STRINGS.en), 
   assert.deepEqual(splitQuote(`${quote}\n\nThanks\n`), ["Thanks", quote]);
   assert.equal(splitQuote("yes\n> one\nno\n> two")[1], "");
 }
-console.log("ok");
+assert.deepEqual(parseMailto("mailto:ana+obra@x.cl?subject=Hola%20Ana&CC=luis@x.cl,eva@x.cl&body=1%0D%0A2&attach=/etc/passwd"), {
+  to: ["ana+obra@x.cl"],
+  cc: ["luis@x.cl", "eva@x.cl"],
+  subject: "Hola Ana",
+  body: "1\r\n2"
+});
+assert.deepEqual(parseMailto("mailto:?to=ana@x.cl").to, ["ana@x.cl"]);
+
+// Two mails are due at the same time and both alarms go off: each one leaves once.
+async function testSchedule() {
+  const wait = (value, ms = 1) => new Promise(r => setTimeout(r, ms, structuredClone(value)));
+  const area = data => ({
+    get: keys => wait(Object.fromEntries([keys].flat().map(k => [k, data[k]]))),
+    set: values => wait(values).then(v => void Object.assign(data, v)),
+    remove: () => wait()
+  });
+  const event = () => ({ addListener: () => {} });
+  const due = Date.now() - 10;
+  const local = { scheduled: ["A", "B"].map(id => ({ id, at: due, status: "waiting", draft: id })) };
+  local.scheduled.push({ id: "C", at: due - 864e5, status: "waiting", draft: "C" }); // too late to leave by itself
+  const sent = [];
+  let ring,
+    asked = 0;
+  const messenger = {
+    storage: { local: area(local), session: area({}) },
+    alarms: { onAlarm: { addListener: f => (ring = f) } },
+    runtime: { onStartup: event(), onInstalled: event() },
+    compose: {
+      onBeforeSend: event(),
+      onAfterSend: event(),
+      onAfterSave: event(),
+      beginNew: id => wait({ id, windowId: 1 }, 10),
+      sendMessage: id => wait({ headerMessageId: sent.push(id) + "@x" }, 10)
+    },
+    messages: { query: ({ headerMessageId: id }) => wait({ messages: [{ id }] }) },
+    windows: { update: () => wait() }
+  };
+  const source = ["later.js", "scheduler.js"].map(f => fs.readFileSync(path.join(__dirname, "../src", f), "utf8")).join("\n");
+  new Function("messenger", "sleep", "openWindow", "module", source)(messenger, wait, async () => asked++, undefined);
+  await Promise.all([ring({ name: "send:A" }), ring({ name: "send:B" })]);
+  assert.deepEqual(sent.sort(), ["A", "B"]);
+  assert.deepEqual(
+    local.scheduled.map(i => i.id + i.status),
+    ["Cmissed"]
+  );
+  assert(asked);
+}
+testSchedule().then(() => console.log("ok"));

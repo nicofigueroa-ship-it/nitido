@@ -93,6 +93,7 @@ German, French, Portuguese and Italian are machine translations and need native 
 - While Thunderbird downloads a large account for the first time, the inbox stays empty. The first search index of 20,000 messages takes several minutes, and search works meanwhile.
 - Snoozing is local. On your phone the message stays in the inbox.
 - A scheduled message leaves only while Thunderbird is open. Otherwise Nítido asks what to do at the next start.
+- A scheduled message is a draft until it leaves. In one of some sixty tests with IMAP, Thunderbird did not store that draft on the server and it was lost; the cause is not known. Nítido tells when a draft is missing.
 - Encrypted mail, and mail that is not downloaded, is found only by subject and people.
 - Add-ons cannot replace the main window, so the classic one shows briefly at startup.
 - "Send and receive" opens a minimized classic window for a few seconds, because add-ons cannot ask for new mail. It checks the accounts that have "Check for new messages at startup" on.

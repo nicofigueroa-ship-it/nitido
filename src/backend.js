@@ -147,11 +147,11 @@ const backend = {
   // Opens the page in the browser, or a message ready to be sent by the user.
   async unsubscribe(link) {
     if (/^https:/i.test(link)) return this.openLink(link);
-    const url = new URL(link);
+    const { to, subject, body } = parseMailto(link);
     return messenger.compose.beginNew({
-      to: [decodeURIComponent(url.pathname)],
-      subject: url.searchParams.get("subject") || "unsubscribe",
-      plainTextBody: url.searchParams.get("body") || "unsubscribe",
+      to,
+      subject: subject || "unsubscribe",
+      plainTextBody: body || "unsubscribe",
       isPlainText: true
     });
   },
@@ -195,6 +195,12 @@ const backend = {
 
   // Opens a window to write in: "new", "reply", "replyAll", "forward", or "edit" for a draft. Never sends by itself.
   write: (kind, id) => messenger.runtime.sendMessage({ write: "open", kind, id }),
+  // A new message for a link to an address, with what the link brings.
+  writeTo(link) {
+    const { body, ...details } = parseMailto(link);
+    if (body) details.body = $("p", {}, body).innerHTML.replace(/\r?\n/g, "<br>");
+    return messenger.runtime.sendMessage({ write: "open", kind: "new", details });
+  },
 
   // Thunderbird shows an address bar above extension tabs; a window of our own has none.
   async inTab() {

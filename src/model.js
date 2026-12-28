@@ -37,6 +37,15 @@ const formatAddress = ({ name, email }) =>
     ? email
     : `${/[",;:<>()@[\]\\.]/.test(name) ? `"${name.replace(/["\\]/g, "")}"` : name} <${email}>`;
 
+// A link to an address can bring more recipients, a subject and a text. Anything else in it is ignored.
+function parseMailto(link) {
+  const url = new URL(link.replace(/\+/g, "%2B")); // a plus sign is no space here
+  const more = {};
+  for (const [key, value] of url.searchParams) more[key.toLowerCase()] ||= value;
+  const to = [decodeURIComponent(url.pathname), more.to || ""].flatMap(splitAddresses);
+  return { to, cc: splitAddresses(more.cc || ""), subject: more.subject || "", body: more.body || "" };
+}
+
 const baseSubject = s =>
   (s || "")
     .replace(/^(\s*(re|rv|fw|fwd|enc|aw|antw|wg|tr|res|r|rif|i)(\[\d+\])?\s*:\s*)+/i, "")
@@ -85,6 +94,7 @@ if (typeof module !== "undefined")
     splitAddresses,
     isEmail,
     formatAddress,
+    parseMailto,
     baseSubject,
     sortFolders,
     orderWith,

@@ -59,15 +59,23 @@ const drafts = {
     for (const use of ["sent", "inbox"]) {
       const folderId = folders.filter(f => f.specialUse.includes(use)).map(f => f.id);
       if (!folderId.length) continue;
-      let page = await messenger.messages.query({ folderId, messagesPerPage: 500, fromDate: new Date(Date.now() - 730 * DAY) });
-      for (;;) {
+      const listId = await messenger.messages.query({
+        folderId,
+        messagesPerPage: 500,
+        fromDate: new Date(Date.now() - 730 * DAY),
+        returnMessageListId: true
+      });
+      const abort = () => messenger.messages.abortList(listId); // Thunderbird keeps a list until it is read whole
+      addEventListener("pagehide", abort);
+      let page;
+      do {
+        page = await messenger.messages.continueList(listId);
         for (const h of page.messages)
           if (use === "sent") [...h.recipients, ...h.ccList].forEach(r => count(r, 3));
           else count(h.author, 1);
         show([...found.values()].sort((a, b) => b.points - a.points));
-        if (!page.id) break;
-        page = await messenger.messages.continueList(page.id);
-      }
+      } while (page.id);
+      removeEventListener("pagehide", abort);
     }
   }
 };

@@ -13,7 +13,7 @@ async function findWriting(test) {
 }
 
 const begin = {
-  new: () => messenger.compose.beginNew(),
+  new: (_, details = {}) => messenger.compose.beginNew(details),
   reply: id => messenger.compose.beginReply(id, "replyToSender"),
   replyAll: id => messenger.compose.beginReply(id, "replyToAll"),
   forward: id => messenger.compose.beginForward(id),
@@ -75,8 +75,8 @@ async function sendWritten(tabId, asks) {
 }
 
 const writeActions = {
-  async open({ kind, id }) {
-    const tab = await begin[kind](id);
+  async open({ kind, id, details }) {
+    const tab = await begin[kind](id, details);
     if (tab) await openWriter(tab);
   },
   send: ({ tabId, asks }) => sendWritten(tabId, asks),

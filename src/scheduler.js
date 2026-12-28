@@ -10,6 +10,17 @@ const getScheduled = async () => (await messenger.storage.local.get("scheduled")
 const setScheduled = scheduled => messenger.storage.local.set({ scheduled });
 const change = (id, props) =>
   serial(async () => setScheduled((await getScheduled()).flatMap(i => (i.id !== id ? [i] : props ? [{ ...i, ...props }] : []))));
+// Changes the status only if the mail is still as it was read. Alarms can go off at the same time, and only one of
+// them may send it.
+const take = (item, status) =>
+  serial(async () => {
+    const all = await getScheduled();
+    const current = all.find(i => i.id === item.id && i.status === item.status && i.at === item.at);
+    if (!current) return false;
+    current.status = status;
+    await setScheduled(all);
+    return true;
+  });
 const setAlarm = item => messenger.alarms.create(`send:${item.id}`, { when: Math.max(item.at, Date.now() + 1000) });
 
 async function findDraft(item) {
@@ -76,7 +87,7 @@ async function closeFailed(tabId) {
 
 const automatic = new Set(); // compose tabs that this script is sending by itself
 async function sendScheduled(item) {
-  await change(item.id, { status: "sending" });
+  if (!(await take(item, "sending"))) return undefined;
   let tab;
   try {
     tab = await openDraft(item);
@@ -101,10 +112,7 @@ async function runDue() {
   for (const item of await getScheduled()) {
     const what = dueAction(item);
     if (what === "send") await sendScheduled(item);
-    else if (what === "missed") {
-      ask = true;
-      await change(item.id, { status: "missed" });
-    }
+    else if (what === "missed" && (await take(item, "missed"))) ask = true;
   }
   return ask;
 }

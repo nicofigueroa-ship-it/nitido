@@ -115,6 +115,7 @@ const backend = {
     save: async () => {}
   },
   write: async () => demoNote(),
+  writeTo: async () => demoNote(),
   inTab: async () => false,
   checkMail: async () => 0,
   ownWindow: async () => {},

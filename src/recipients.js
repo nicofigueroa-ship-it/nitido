@@ -28,15 +28,15 @@ function recipientField(label, onChange) {
       const options = [...list.children];
       if (step && !list.hidden) {
         e.preventDefault();
-        mark((marked + step + options.length) % options.length);
+        mark((Math.max(marked, step < 0 ? 0 : -1) + step + options.length) % options.length);
       } else if (["Enter", ",", ";"].includes(e.key) || (e.key === "Tab" && input.value.trim())) {
         if (e.key === "," && (input.value.match(/"/g) || []).length % 2) return; // a comma inside a quoted name
         if (e.key === "Enter" && e.ctrlKey) return;
         e.preventDefault();
-        if (!list.hidden && e.key !== "," && e.key !== ";") add(shown[marked]);
+        if (!list.hidden && marked >= 0 && e.key !== "," && e.key !== ";") add(shown[marked]);
         else accept();
       } else if (e.key === "Backspace" && !input.value && chosen.length) remove(chosen.at(-1));
-      else if (e.key === "Escape") list.hidden = true;
+      else if (e.key === "Escape") list.hidden = dismissed = true;
     },
     onpaste: e => {
       const text = e.clipboardData.getData("text/plain");
@@ -48,13 +48,15 @@ function recipientField(label, onChange) {
   });
   const chips = $("div", { class: "to", onclick: e => e.target === chips && input.focus() }, input, list);
   let shown = [],
-    marked = 0;
+    marked = 0, // -1 when what is typed is an address already and none of the suggestions is that one
+    dismissed = false; // with Escape, until something else is typed
 
   const mark = i => {
     marked = i;
     [...list.children].forEach((o, n) => o.setAttribute("aria-selected", String(n === i)));
   };
   function suggest() {
+    dismissed = false;
     shown = suggestions(input.value, new Set(chosen.map(p => p.email)));
     list.replaceChildren(
       ...shown.map(p =>
@@ -74,7 +76,8 @@ function recipientField(label, onChange) {
       )
     );
     list.hidden = !shown.length;
-    mark(0);
+    const typed = input.value.trim().toLowerCase();
+    mark(isEmail(typed) ? shown.findIndex(p => p.email === typed) : 0);
   }
   function draw() {
     chips.querySelectorAll(".person").forEach(e => e.remove());
@@ -118,7 +121,7 @@ function recipientField(label, onChange) {
     focus: () => input.focus(),
     accept,
     // People arrive while the window is already in use: what is being typed may have suggestions now.
-    refresh: () => document.activeElement === input && list.hidden && suggest(),
+    refresh: () => document.activeElement === input && list.hidden && !dismissed && suggest(),
     get: () => chosen.map(p => p.raw || formatAddress(p)),
     get wrong() {
       return chosen.some(p => !p.raw && !isEmail(p.email));

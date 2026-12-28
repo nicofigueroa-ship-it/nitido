@@ -1,8 +1,15 @@
 # Changelog
 
-## 0.9.0
+## 0.9.1
 
 First public version.
+
+- Two messages scheduled for the same time leave once each. Before, both could be sent twice.
+- A complete address that is typed is used as it is, and not replaced by a similar one from past mail. Suggestions closed with Escape stay closed.
+- Links to an address open a new message, and links inside image maps open in the browser.
+- Closing the window to write in also ends its search for people.
+
+## 0.9.0
 
 - "Send and receive" also brings the open folder of an IMAP account up to date. Until now, a folder other than the inbox could take minutes to show changes made on another device.
 - Mail sent from another device joins its conversation as soon as Thunderbird knows about it.
