@@ -10,6 +10,7 @@ const A = (n, e) => ({ name: n === "me" ? "Alex" : n, email: addressOf(n, e), se
       date: Date.now() - m.h * 36e5,
       from: A(m.f, m.e),
       to: [...(m.to || ["me"]), ...(m.cc || [])].map(n => A(n)),
+      copies: (m.cc || []).length,
       read: !m.u,
       flagged: !!m.s,
       mine: m.f === "me",

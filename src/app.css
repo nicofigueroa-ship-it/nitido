@@ -743,8 +743,7 @@ mark {
   display: grid;
   grid-template: "av name date" "av meta meta" / 32px minmax(0, 1fr) auto;
   column-gap: 12px;
-  text-align: left;
-  border-radius: 4px;
+  cursor: pointer;
 }
 .av {
   grid-area: av;
@@ -762,24 +761,72 @@ mark {
   background: var(--accent);
   color: var(--on-accent);
 }
-.head strong {
+.from {
   grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+.name {
   font-weight: 600;
+  text-align: left;
+}
+.address {
+  font-size: 12px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+  cursor: text;
+  user-select: all;
+}
+.msg:not(.open) :is(.address, .recipients, .to-line svg) {
+  display: none;
 }
 .head time {
   grid-area: date;
   font-size: 12px;
   color: var(--soft);
 }
-.head em {
+.to-line {
   grid-area: meta;
-  font-style: normal;
+  justify-self: start;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
   line-height: 18px;
   color: var(--soft);
+}
+.to-line span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.to-line svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.to-line[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.to-line:hover {
+  color: var(--text);
+}
+.recipients {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 6px 0 0 44px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.recipients dt {
+  color: var(--soft);
+}
+.recipients dd {
+  margin: 0;
 }
 .forwarded {
   display: flex;

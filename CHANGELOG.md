@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2
+
+- An open message shows the address of its sender, and those of everyone who got it with a click on "to". One click selects an address, ready to copy.
+
 ## 0.8.1
 
 - "Rules" and "Signatures" are gone: Nítido adds no tools of its own next to Thunderbird's, and an add-on cannot open those directly.

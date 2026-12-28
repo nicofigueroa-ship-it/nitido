@@ -206,6 +206,23 @@ function unsubscribeNote(c) {
   return note;
 }
 
+// One click selects the whole address, ready to copy.
+const address = a => $("span", { class: "address" }, a.email);
+// Everyone who got the message, with the addresses. `m.to` has the copies at the end.
+function recipientList(m) {
+  const groups = [
+    [T.w.to, m.to.slice(0, m.to.length - m.copies)],
+    [T.w.cc, m.to.slice(m.to.length - m.copies)]
+  ];
+  return $(
+    "dl",
+    { class: "recipients", hidden: true },
+    ...groups
+      .filter(([, list]) => list.length)
+      .flatMap(([label, list]) => [$("dt", {}, label), $("dd", {}, ...list.map(a => $("div", {}, a.name, " ", address(a))))])
+  );
+}
+
 let readerKey = "";
 function renderReader() {
   const c = current();
@@ -226,22 +243,38 @@ function renderReader() {
     let filled = false;
     const toggle = on => {
       content.hidden = !on;
-      head.setAttribute("aria-expanded", String(on));
+      article.classList.toggle("open", on);
+      name.setAttribute("aria-expanded", String(on));
       if (on && !filled) {
         filled = true;
         fillMessage(m, content);
       }
     };
-    const head = $(
+    const name = $("button", { class: "name" }, m.from.name);
+    const recipients = recipientList(m);
+    const showRecipients = e => {
+      if (content.hidden) return; // the click opens the message
+      e.stopPropagation();
+      recipients.hidden = !recipients.hidden;
+      to.setAttribute("aria-expanded", String(!recipients.hidden));
+    };
+    const to = $(
       "button",
-      { class: "head", onclick: () => toggle(content.hidden) },
+      { class: "to-line", "aria-expanded": "false", onclick: showRecipients },
+      $("span", {}, `${T.to} ${m.to.map(a => (a.self ? T.toMe : a.name)).join(", ")}`),
+      icon("chevron")
+    );
+    const head = $(
+      "div",
+      { class: "head", onclick: e => !e.target.matches(".address") && toggle(content.hidden) },
       $("span", { class: "av", "aria-hidden": "true" }, initials(m.from.name)),
-      $("strong", {}, m.from.name),
+      $("div", { class: "from" }, name, address(m.from)),
       $("time", {}, fFull(m.date)),
-      $("em", {}, `${T.to} ${m.to.map(a => (a.self ? T.toMe : a.name)).join(", ")}`)
+      m.to.length ? to : null
     );
     const forwarded = $("div", { class: "forwarded", "data-id": m.headerId }, icon("forward"), $("span"));
-    thread.append($("article", { class: "msg" + (m.mine ? " mine" : "") }, head, forwarded, content));
+    const article = $("article", { class: "msg" + (m.mine ? " mine" : "") }, head, recipients, forwarded, content);
+    thread.append(article);
     toggle(m.id === ((state.results && state.hits.get(c.id)) || c.last.id));
   });
   thread.append(

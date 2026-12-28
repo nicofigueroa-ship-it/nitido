@@ -40,6 +40,7 @@ const backend = {
       date: +new Date(h.date),
       from,
       to: [...h.recipients, ...h.ccList].map(r => this.address(r)),
+      copies: h.ccList.length, // how many of them, at the end, got a copy
       read: h.read,
       flagged: h.flagged,
       mine: from.self || folder?.use === "sent",
