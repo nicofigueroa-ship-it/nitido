@@ -37,9 +37,10 @@ const drafts = {
   discard: async () => say("Demo"),
   close: () => {},
   saveSize: () => {},
-  people: async () => [
-    { name: "Carolina Reyes", email: "carolina@example.org" },
-    { name: "Javiera Montt", email: "javiera@example.org" },
-    { name: "Marcela Soto", email: "marcela@example.org" }
-  ]
+  people: async show =>
+    show([
+      { name: "Carolina Reyes", email: "carolina@example.org" },
+      { name: "Javiera Montt", email: "javiera@example.org" },
+      { name: "Marcela Soto", email: "marcela@example.org" }
+    ])
 };

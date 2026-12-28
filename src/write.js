@@ -364,5 +364,8 @@ addEventListener("pagehide", () => {
   if (new URLSearchParams(location.search).has("again")) touched = true; // it came back after "undo", with what was written
   if (!both("to").length) ui.to.focus();
   else ui.editor.focus();
-  people = await drafts.people();
+  await drafts.people(found => {
+    people = found;
+    for (const f of ["to", "cc", "bcc"]) ui[f].refresh();
+  });
 })().catch(fail);

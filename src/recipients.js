@@ -117,6 +117,8 @@ function recipientField(label, onChange) {
     row: $("div", { class: "field" }, $("span", {}, label), chips),
     focus: () => input.focus(),
     accept,
+    // People arrive while the window is already in use: what is being typed may have suggestions now.
+    refresh: () => document.activeElement === input && list.hidden && suggest(),
     get: () => chosen.map(p => p.raw || formatAddress(p)),
     get wrong() {
       return chosen.some(p => !p.raw && !isEmail(p.email));

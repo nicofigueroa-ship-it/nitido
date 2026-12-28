@@ -7,6 +7,7 @@ First public version.
 - "Send and receive" also brings the open folder of an IMAP account up to date. Until now, a folder other than the inbox could take minutes to show changes made on another device.
 - Mail sent from another device joins its conversation as soon as Thunderbird knows about it.
 - An answer written below the quoted text is shown first, in the list and in the conversation.
+- While writing, people from past mail are suggested as their name is typed. The suggestions never appeared.
 
 ## 0.8.3
 

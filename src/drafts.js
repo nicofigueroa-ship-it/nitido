@@ -44,9 +44,9 @@ const drafts = {
   saveSize: writeSize => messenger.storage.local.set({ writeSize }),
 
   // People from past mail, the ones the user writes to first.
-  async people() {
+  async people(show) {
     const found = new Map();
-    const folders = await messenger.folders.query({ specialUse: ["sent", "inbox"] });
+    const folders = await messenger.folders.query({}); // asked for two uses, it only gives folders that have both
     const own = new Set((await this.identities()).map(i => i.email.toLowerCase()));
     const count = (raw, points) => {
       const p = parseAddress(raw);
@@ -64,10 +64,10 @@ const drafts = {
         for (const h of page.messages)
           if (use === "sent") [...h.recipients, ...h.ccList].forEach(r => count(r, 3));
           else count(h.author, 1);
+        show([...found.values()].sort((a, b) => b.points - a.points));
         if (!page.id) break;
         page = await messenger.messages.continueList(page.id);
       }
     }
-    return [...found.values()].sort((a, b) => b.points - a.points);
   }
 };
