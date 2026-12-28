@@ -12,7 +12,7 @@ A modern mail interface for Thunderbird. It is not affiliated with Mozilla or Th
 - **Writing** in a window of its own: recipients as chips, formatting, tables pasted from Excel, attachments, drafts saved as you type. "Reply all" comes first.
 - **Signatures** are Thunderbird's. While writing you can pick the one of another address.
 - **Forwarded mail** has a blue arrow, and says to whom and when it was forwarded.
-- **Folders.** Drag one or several conversations to a folder, or restore them from the trash.
+- **Folders.** Drag one or several conversations to a folder, or restore them from the trash. Drag the folders themselves to arrange them.
 - **Search** in subjects, people, message text and attachment names, with filters and tolerance for typos.
 - **Later.** Snooze a conversation, schedule a message, undo a sending, or be reminded when nobody answers.
 - **Invitations** show a card. Thunderbird's own invitation bar saves the event, in any calendar connected to it.

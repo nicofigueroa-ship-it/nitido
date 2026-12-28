@@ -36,7 +36,8 @@ const state = {
     allAccounts: true,
     images: [],
     done: {},
-    expanded: {}
+    expanded: {},
+    folderOrder: {}
   },
   loading: true
 };

@@ -166,7 +166,10 @@ function openMenu() {
 function openMove(convs) {
   picker("move", T.m.moveTo, (words, then) => {
     const shown = state.accounts
-      .map(a => [a, a.folders.filter(f => f.id !== state.folder?.id && matches(`${folderName(f)} ${f.name} ${a.name}`, words))])
+      .map(a => [
+        a,
+        foldersOf(a).filter(f => f.id !== state.folder?.id && matches(`${folderName(f)} ${f.name} ${a.name}`, words))
+      ])
       .filter(x => x[1].length);
     if (!shown.length) return [$("p", { class: "empty" }, T.m.nothing)];
     return shown.map(([a, folders]) =>

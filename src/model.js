@@ -9,6 +9,25 @@ function parseAddress(raw) {
   return { email, name: (m && m[1].trim()) || email.split("@")[0] || "?" };
 }
 
+// `orders` has the folders that the user arranged: the id of their parent -> their ids. New ones go last.
+function sortFolders(folders, orders) {
+  const branch = parent => {
+    const order = orders[parent] || [];
+    const place = f => (order.includes(f.id) ? order.indexOf(f.id) : order.length);
+    return folders
+      .filter(f => f.parent === parent)
+      .sort((a, b) => place(a) - place(b))
+      .flatMap(f => [f, ...branch(f.id)]);
+  };
+  return folders.length ? branch(folders[0].parent) : [];
+}
+// The ids of a folder and its siblings, once it is put before or after one of them.
+function orderWith(folders, moved, target, before) {
+  const ids = folders.filter(f => f.parent === moved.parent && f !== moved).map(f => f.id);
+  ids.splice(ids.indexOf(target.id) + (before ? 0 : 1), 0, moved.id);
+  return ids;
+}
+
 // "Pérez, Juan" <juan@x.cl>; ana@x.cl -> one text for each address. Commas inside quotes do not separate.
 const splitAddresses = text => (text.match(/(?:"[^"]*"|[^",;\n])+/g) || []).map(t => t.trim()).filter(Boolean);
 const isEmail = email => /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:.]{2,}$/.test(email);
@@ -60,4 +79,14 @@ function buildConversations(messages) {
   return all.sort((a, b) => b.date - a.date);
 }
 if (typeof module !== "undefined")
-  module.exports = { buildConversations, parseAddress, splitAddresses, isEmail, formatAddress, baseSubject, AUTO };
+  module.exports = {
+    buildConversations,
+    parseAddress,
+    splitAddresses,
+    isEmail,
+    formatAddress,
+    baseSubject,
+    sortFolders,
+    orderWith,
+    AUTO
+  };

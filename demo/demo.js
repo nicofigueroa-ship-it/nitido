@@ -55,7 +55,13 @@ const backend = {
     {
       id: "a",
       name: "alex@example.com",
-      folders: ["inbox", "sent", "drafts", "archives", "trash", "junk"].map(use => ({ id: use, use, name: use, depth: 0 }))
+      folders: ["inbox", "sent", "drafts", "archives", "trash", "junk"].map(use => ({
+        id: use,
+        use,
+        name: use,
+        depth: 0,
+        parent: "a"
+      }))
     }
   ],
   load: async ({ folderId }) =>

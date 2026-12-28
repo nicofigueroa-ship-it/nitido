@@ -1,6 +1,7 @@
 // The left side: views, accounts and their folders.
 const folderName = f => T[f.use] || f.name;
 const accountOf = folderId => state.accounts.find(a => a.folders.some(f => f.id === folderId)) || state.accounts[0];
+const foldersOf = a => sortFolders(a.folders, state.prefs.folderOrder);
 function renderNav() {
   ui.app.classList.toggle("narrow", state.prefs.narrow);
   const item = (label, iconName, on, count, onclick) =>
@@ -33,7 +34,8 @@ function renderNav() {
       .map(([k, v]) => item(T[k], v.icon, !place && state.view === k, count[k], () => go(k))),
     ...state.accounts.flatMap((a, i) => {
       const isOpen = state.prefs.expanded[a.id] ?? i === 0;
-      const inbox = a.folders.find(f => f.use === "inbox");
+      const folders = foldersOf(a);
+      const inbox = folders.find(f => f.use === "inbox");
       const isTwice = state.accounts.length === 1 && state.prefs.allAccounts; // its inbox is the one above
       const head = $(
         "button",
@@ -54,7 +56,7 @@ function renderNav() {
       openOnDrag(head, () => !isOpen && head.click());
       return [
         head,
-        ...(isOpen ? a.folders.filter(f => f !== inbox || !isTwice) : []).map(f => {
+        ...(isOpen ? folders.filter(f => f !== inbox || !isTwice) : []).map(f => {
           const el = item(
             folderName(f),
             FOLDER_ICONS[f.use] || (f.use === "inbox" ? "inbox" : "folder"),
@@ -64,6 +66,7 @@ function renderNav() {
           );
           if (f.depth) el.style.paddingLeft = `${10 + Math.min(f.depth, 4) * 14}px`;
           acceptDrop(el, f);
+          arrange(el, f, folders);
           return el;
         })
       ];

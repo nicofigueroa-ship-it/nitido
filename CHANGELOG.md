@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3
+
+- The folders of an account can be arranged by dragging them. The order is kept, and "Move to" uses it too.
+
 ## 0.8.2
 
 - An open message shows the address of its sender, and those of everyone who got it with a click on "to". One click selects an address, ready to copy.

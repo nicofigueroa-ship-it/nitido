@@ -9,16 +9,16 @@ const backend = {
     for (const a of accounts) {
       for (const i of a.identities) this.selves.add(i.email.toLowerCase());
       const folders = [];
-      const walk = (f, depth) => {
+      const walk = (f, depth, parent) => {
         const use = (f.specialUse || [])[0];
-        const item = { id: f.id, name: f.name, use, depth };
+        const item = { id: f.id, name: f.name, use, depth, parent };
         if (!f.isRoot) {
           folders.push(item);
           this.folders.set(f.id, item);
         }
-        for (const s of f.subFolders || []) walk(s, f.isRoot ? 0 : depth + 1);
+        for (const s of f.subFolders || []) walk(s, f.isRoot ? 0 : depth + 1, f.id);
       };
-      walk(a.rootFolder, 0);
+      walk(a.rootFolder, 0, null);
       if (folders.length) out.push({ id: a.id, name: a.name, email: a.identities[0]?.email, folders });
     }
     return out;

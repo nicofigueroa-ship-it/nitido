@@ -7,6 +7,8 @@ const {
   isEmail,
   formatAddress,
   baseSubject,
+  sortFolders,
+  orderWith,
   AUTO
 } = require("../src/model.js");
 const now = Date.now(),
@@ -343,4 +345,17 @@ const shape = (x, at = "") =>
           .flatMap(k => shape(x[k], `${at}.${k}`))
       : [`${at}:${typeof x}`];
 for (const l in STRINGS) assert.deepEqual(shape(STRINGS[l]), shape(STRINGS.en), l);
+{
+  const f = (id, parent) => ({ id, parent });
+  const folders = [f("in", "root"), f("a", "root"), f("a1", "a"), f("a2", "a"), f("b", "root")];
+  const ids = orders =>
+    sortFolders(folders, orders)
+      .map(x => x.id)
+      .join();
+  assert.equal(ids({}), "in,a,a1,a2,b");
+  const [, a, a1, a2, b] = folders;
+  assert.deepEqual(orderWith(folders, a, b, false), ["in", "b", "a"]);
+  assert.equal(ids({ root: ["in", "b", "a"], a: orderWith(folders, a2, a1, true) }), "in,b,a,a2,a1");
+  assert.equal(ids({ root: ["b", "gone", "in"] }), "b,in,a,a1,a2"); // a new folder goes last
+}
 console.log("ok");
