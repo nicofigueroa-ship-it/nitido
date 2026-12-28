@@ -62,7 +62,8 @@ Conviene saber: el calendario, los contactos y los ajustes de cuentas se abren e
 
 ## Notes for reviewers
 
-- No Experiments, no libraries, no build step: the package is the content of `src/`. `icons.js` holds paths of Fluent UI System Icons (MIT), written by `tools/icons.py`.
+- No Experiments and no libraries. The package is identical to the folder `src/`, and nothing in it is minified. `python3 tools/build.py` zips that folder into `dist/nitido.xpi`.
+- Only `icons.js` is generated. It holds paths of Fluent UI System Icons (Microsoft, MIT), from the npm package `@fluentui/svg-icons` 1.1.348. To get the same file: `npm pack @fluentui/svg-icons@1.1.348`, extract it, and run `python3 tools/icons.py package/icons src/icons.js`. Python 3 without other modules is enough.
 - The source is at https://github.com/nicofigueroa-ship-it/nitido, and the package holds the same files. The code was written with the help of an AI assistant (Claude).
 - No account or service is needed to test. Any mail account in Thunderbird works.
 - "Send and receive" opens a minimized classic window for eight seconds, because no API checks for mail or updates an IMAP folder.
