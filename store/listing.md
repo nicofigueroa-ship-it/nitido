@@ -1,11 +1,14 @@
 # Texts for addons.thunderbird.net
 
-Kept here so that anyone can correct them. The store does not accept external links in the description.
+Kept here so that anyone can correct them. The link to the source goes in the fields of the store that are made for links, and the description points to them.
 
 - Name: Nítido for Thunderbird
 - Category: Appearance / Message and news reading
 - License: MPL-2.0
 - Privacy policy: the text of `PRIVACY.md`
+- Homepage: https://github.com/nicofigueroa-ship-it/nitido
+- Support site: https://github.com/nicofigueroa-ship-it/nitido/issues
+- Mark as experimental: yes
 
 ## English
 
@@ -25,6 +28,10 @@ Nítido changes how you read and answer mail in Thunderbird. Your accounts, fold
 - Light and dark. English, Spanish, German, French, Portuguese and Italian.
 
 Privacy: Nítido collects nothing and connects to no server of its own. For fast search it keeps a copy of the text of your messages in your Thunderbird profile, which you can turn off. Scheduled messages leave only while Thunderbird is open.
+
+Before you use it: this is the first public version, made by one person with the help of an AI assistant. It is used every day on Windows 11 with POP3 accounts, and was tested with invented mail on Linux, with POP3 and IMAP. It was NOT tested on macOS, nor with Gmail, Outlook.com or Exchange accounts. Send a message to yourself before you rely on scheduled sending. German, French, Portuguese and Italian are machine translations.
+
+Open source: anyone can read the code, report a problem or correct a translation on GitHub. The link is the homepage of this add-on.
 
 Good to know: calendar, contacts and account settings open in the classic view. The classic window shows for a moment when Thunderbird starts. Nítido is not affiliated with Mozilla or Thunderbird.
 
@@ -47,11 +54,17 @@ Nítido cambia la forma de leer y responder correos en Thunderbird. Tus cuentas,
 
 Privacidad: Nítido no recopila nada ni se conecta a ningún servidor propio. Para buscar rápido guarda una copia del texto de tus correos en tu perfil de Thunderbird, y puedes desactivarlo. Los correos programados salen solo si Thunderbird está abierto.
 
+Antes de usarlo: esta es la primera versión pública, hecha por una persona con ayuda de un asistente de IA. Se usa a diario en Windows 11 con cuentas POP3, y se probó con correos inventados en Linux, con POP3 e IMAP. NO se ha probado en macOS ni con cuentas de Gmail, Outlook.com o Exchange. Envíate un correo de prueba antes de confiar en los envíos programados. Alemán, francés, portugués e italiano son traducciones automáticas.
+
+Código abierto: cualquiera puede revisar el código, avisar de un problema o corregir una traducción en GitHub. El enlace es la página principal de este complemento.
+
 Conviene saber: el calendario, los contactos y los ajustes de cuentas se abren en la vista clásica. La ventana clásica aparece un momento al abrir Thunderbird. Nítido no está afiliado a Mozilla ni a Thunderbird.
 
 ## Notes for reviewers
 
 - No Experiments, no libraries, no build step: the package is the content of `src/`. `icons.js` holds paths of Fluent UI System Icons (MIT), written by `tools/icons.py`.
+- The source is at https://github.com/nicofigueroa-ship-it/nitido, and the package holds the same files. The code was written with the help of an AI assistant (Claude).
 - No account or service is needed to test. Any mail account in Thunderbird works.
+- "Send and receive" opens a minimized classic window for eight seconds, because no API checks for mail or updates an IMAP folder.
 - `compose.send` sends what the user writes in Nítido's window when they press Send, and scheduled messages at the time they chose. `compose.save` keeps drafts. `messagesDelete` moves mail to the trash and removes the draft of a scheduled message once it was sent.
 - HTML mail is shown in a sandboxed iframe with a Content Security Policy that blocks scripts and, until the user allows them, remote images.

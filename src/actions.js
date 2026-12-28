@@ -41,7 +41,9 @@ async function checkMail() {
   state.checking = true;
   renderList();
   try {
-    const n = await backend.checkMail();
+    const { folder } = state;
+    const n = await backend.checkMail(folder && accountOf(folder.id).imap ? folder.id : null);
+    if (folder) await load();
     toast(n ? T.newMail(n) : T.noNewMail);
   } catch (e) {
     fail(e);

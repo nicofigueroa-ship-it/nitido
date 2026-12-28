@@ -19,7 +19,7 @@ const backend = {
         for (const s of f.subFolders || []) walk(s, f.isRoot ? 0 : depth + 1, f.id);
       };
       walk(a.rootFolder, 0, null);
-      if (folders.length) out.push({ id: a.id, name: a.name, email: a.identities[0]?.email, folders });
+      if (folders.length) out.push({ id: a.id, name: a.name, email: a.identities[0]?.email, imap: a.type === "imap", folders });
     }
     return out;
   },
@@ -201,8 +201,8 @@ const backend = {
     return (await messenger.windows.getCurrent()).type === "normal";
   },
   ownWindow: () => messenger.runtime.sendMessage("own-window"),
-  // Resolves to how many messages arrived.
-  checkMail: () => messenger.runtime.sendMessage("check-mail"),
+  // Resolves to how many messages arrived. A folder of an IMAP account is brought up to date too.
+  checkMail: folderId => messenger.runtime.sendMessage({ checkMail: true, folderId }),
   // Shows one part of classic Thunderbird in a window next to Nítido, which stays the main interface.
   openClassic: space => messenger.runtime.sendMessage({ openClassic: space }),
   classic: () => messenger.runtime.sendMessage("classic"),
@@ -259,7 +259,7 @@ const backend = {
         accounts
       );
     };
-    m.onNewMailReceived.addListener((folder, list) => changed(null, list));
+    m.onNewMailReceived.addListener((folder, list) => changed(null, list), true); // also what was sent from another device
     m.onUpdated.addListener(h => changed(null, { messages: [h] }));
     m.onMoved.addListener((from, to) => changed(from, to));
     m.onCopied.addListener((from, to) => changed(null, to));

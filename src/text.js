@@ -7,12 +7,17 @@ function htmlToText(html, gap) {
 }
 // What the author of a message wrote, without the quoted mail below it.
 const ownText = body => splitQuote(!body.text.trim() && body.html ? htmlToText(body.html, "\n") : body.text)[0];
-// Everything from the first quoted block to the end is folded away.
+// Folds away the quoted mail when the answer is all above it, or all below it.
 function splitQuote(text) {
   const lines = text.replace(/\r/g, "").split("\n");
-  let at = lines.findIndex(l => l.startsWith(">"));
-  if (at < 0) return [text.trim(), ""];
-  if (lines.slice(at).some(l => l.trim() && !l.startsWith(">"))) return [text.trim(), ""]; // replies between the quotes
-  while (at > 0 && (!lines[at - 1].trim() || /:\s*$/.test(lines[at - 1]))) at--;
-  return [lines.slice(0, at).join("\n").trim(), lines.slice(at).join("\n").trim()];
+  const whole = [text.trim(), ""];
+  let start = lines.findIndex(l => l.startsWith(">"));
+  if (start < 0) return whole;
+  const end = lines.findLastIndex(l => l.startsWith(">")) + 1;
+  if (lines.slice(start, end).some(l => l.trim() && !l.startsWith(">"))) return whole; // answers between the quotes
+  while (start > 0 && (!lines[start - 1].trim() || /:\s*$/.test(lines[start - 1]))) start--;
+  const above = lines.slice(0, start).join("\n").trim();
+  const below = lines.slice(end).join("\n").trim();
+  return above && below ? whole : [above || below, lines.slice(start, end).join("\n").trim()];
 }
+if (typeof module !== "undefined") module.exports = { splitQuote };

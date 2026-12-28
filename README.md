@@ -20,6 +20,21 @@ A modern mail interface for Thunderbird. It is not affiliated with Mozilla or Th
 - **Everything else in Thunderbird** opens from the menu: calendar, contacts, settings, and the classic menu bar with its filters and signatures.
 - English, Spanish, German, French, Portuguese and Italian, in the language of Thunderbird. Light and dark. Full keyboard use.
 
+## Before you use it
+
+This is the first public version, made by one person with the help of an AI assistant (Claude). It handles real mail, so please know what was tested and what was not.
+
+| | |
+| --- | --- |
+| Daily use | Windows 11, Thunderbird 162, POP3 accounts |
+| Tested with invented mail | Linux, Thunderbird 140 and 162, POP3 and IMAP (Dovecot), an inbox of 20,000 messages |
+| **Not tested** | macOS; Gmail, Outlook.com, Exchange and other providers with IMAP of their own; screen readers |
+
+- Send a message to yourself before you rely on scheduled sending, and keep the backups you would keep anyway.
+- "Back to classic view" is always one click away, and removing the add-on leaves your mail, folders and accounts as they are.
+- German, French, Portuguese and Italian are machine translations.
+- Something wrong? [Open an issue](https://github.com/nicofigueroa-ship-it/nitido/issues) with your system, Thunderbird version and kind of account. Leave out private mail.
+
 ## Privacy
 
 - Nítido makes no network requests of its own and collects nothing. Remote images are blocked until you allow them.
@@ -74,6 +89,8 @@ German, French, Portuguese and Italian are machine translations and need native 
 - Plain text, encrypted and signed mail is written in Thunderbird's own window. Its window also stays minimized while you write in Nítido's, because it keeps the draft and sends.
 - Add-ons cannot open Thunderbird's windows for message filters or account settings, so Nítido has no buttons for them.
 - A signature that Thunderbird reads from a file is only offered in messages of its own address.
+- Apart from the inbox, folders of an IMAP account show what Thunderbird last downloaded. "Send and receive" updates the open one.
+- While Thunderbird downloads a large account for the first time, the inbox stays empty. The first search index of 20,000 messages takes several minutes, and search works meanwhile.
 - Snoozing is local. On your phone the message stays in the inbox.
 - A scheduled message leaves only while Thunderbird is open. Otherwise Nítido asks what to do at the next start.
 - Encrypted mail, and mail that is not downloaded, is found only by subject and people.

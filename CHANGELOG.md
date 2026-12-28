@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+
+First public version.
+
+- "Send and receive" also brings the open folder of an IMAP account up to date. Until now, a folder other than the inbox could take minutes to show changes made on another device.
+- Mail sent from another device joins its conversation as soon as Thunderbird knows about it.
+- An answer written below the quoted text is shown first, in the list and in the conversation.
+
 ## 0.8.3
 
 - The folders of an account can be arranged by dragging them. The order is kept, and "Move to" uses it too.

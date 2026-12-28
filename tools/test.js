@@ -358,4 +358,11 @@ for (const l in STRINGS) assert.deepEqual(shape(STRINGS[l]), shape(STRINGS.en), 
   assert.equal(ids({ root: ["in", "b", "a"], a: orderWith(folders, a2, a1, true) }), "in,b,a,a2,a1");
   assert.equal(ids({ root: ["b", "gone", "in"] }), "b,in,a,a1,a2"); // a new folder goes last
 }
+{
+  const { splitQuote } = require("../src/text.js");
+  const quote = "Ana wrote:\n> one\n>\n> two";
+  assert.deepEqual(splitQuote(`Thanks\n\n${quote}`), ["Thanks", quote]);
+  assert.deepEqual(splitQuote(`${quote}\n\nThanks\n`), ["Thanks", quote]);
+  assert.equal(splitQuote("yes\n> one\nno\n> two")[1], "");
+}
 console.log("ok");

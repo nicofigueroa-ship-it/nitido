@@ -74,6 +74,8 @@ async function openNative(messageId) {
 
 // Add-ons cannot ask Thunderbird to check for mail. Thunderbird does it by itself whenever a classic window opens,
 // for every account set to check at startup, and sends what waits in the outbox. So one opens minimized for a moment.
+// It also shows the open folder, because that is what brings a folder on an IMAP server up to date.
+const LOAD_TIME = 2000;
 const CHECK_TIME = 8000;
 const OUTBOX_TIME = 30000;
 let checking;
@@ -82,7 +84,7 @@ async function outboxHasMail() {
     if ((await messenger.folders.getFolderInfo(id)).totalMessageCount) return true;
   return false;
 }
-const checkMail = () =>
+const checkMail = folderId =>
   (checking ||= (async () => {
     let count = 0;
     const onMail = (_, { messages }) => void (count += messages.length);
@@ -94,9 +96,17 @@ const checkMail = () =>
       const w = await messenger.windows
         .create({ type: "normal", state: waiting ? "normal" : "minimized" })
         .finally(() => messenger.storage.session.remove("helping"));
-      await sleep(CHECK_TIME);
-      for (let time = CHECK_TIME; waiting && time < OUTBOX_TIME && (await outboxHasMail()); time += 1000) await sleep(1000);
-      await messenger.windows.remove(w.id).catch(() => {});
+      try {
+        await sleep(LOAD_TIME);
+        if (folderId) {
+          const [tab] = await messenger.tabs.query({ windowId: w.id, type: "mail" });
+          if (tab) await messenger.mailTabs.update(tab.id, { displayedFolderId: folderId });
+        }
+        await sleep(CHECK_TIME - LOAD_TIME);
+        for (let time = CHECK_TIME; waiting && time < OUTBOX_TIME && (await outboxHasMail()); time += 1000) await sleep(1000);
+      } finally {
+        await messenger.windows.remove(w.id).catch(() => {});
+      }
       return count;
     } finally {
       messenger.messages.onNewMailReceived.removeListener(onMail);
@@ -146,7 +156,7 @@ messenger.windows.onRemoved.addListener(async id => {
 });
 messenger.runtime.onMessage.addListener(m => {
   if (m === "own-window") return openWindow();
-  if (m === "check-mail") return checkMail();
+  if (m?.checkMail) return checkMail(m.folderId);
   if (m === "classic") return useClassic();
   if (m?.openNative) return openNative(m.openNative);
   if (m?.openClassic) return openClassic(m.openClassic);
