@@ -2,7 +2,9 @@
 
 Kept here so that anyone can correct them. The link to the source goes in the fields of the store that are made for links, and the description points to them.
 
-- Name: Nítido for Thunderbird
+- Name: Nítido
+- Address: https://addons.thunderbird.net/thunderbird/addon/nitido-mail/ (without an accent; `nitido` was taken)
+- Icon: `src/icon.svg` as a PNG of 128 pixels
 - Category: Appearance / Message and news reading
 - License: MPL-2.0
 - Privacy policy: the text of `PRIVACY.md`
