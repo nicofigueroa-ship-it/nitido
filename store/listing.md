@@ -29,7 +29,7 @@ Nítido changes how you read and answer mail in Thunderbird. Your accounts, fold
 
 Privacy: Nítido collects nothing and connects to no server of its own. For fast search it keeps a copy of the text of your messages in your Thunderbird profile, which you can turn off. Scheduled messages leave only while Thunderbird is open.
 
-Before you use it: this is the first public version, made by one person with the help of an AI assistant. It is used every day on Windows 11 with POP3 accounts, and was tested with invented mail on Linux, with POP3 and IMAP. It was NOT tested on macOS, nor with Gmail, Outlook.com or Exchange accounts. Send a message to yourself before you rely on scheduled sending. German, French, Portuguese and Italian are machine translations.
+Before you use it: this is the first public version, made by one person with the help of an AI assistant. It is used every day on Windows 11 with POP3 accounts, and was tested with invented mail on Linux, with POP3 and IMAP. It was NOT tested on macOS, nor with Gmail, Outlook.com or Exchange accounts. Send a message to yourself before you rely on scheduled sending: in one of some sixty tests with an IMAP account, a scheduled message was lost because its draft never reached the server, and the cause is not known. German, French, Portuguese and Italian are machine translations.
 
 Open source: anyone can read the code, report a problem or correct a translation on GitHub. The link is the homepage of this add-on.
 
@@ -54,7 +54,7 @@ Nítido cambia la forma de leer y responder correos en Thunderbird. Tus cuentas,
 
 Privacidad: Nítido no recopila nada ni se conecta a ningún servidor propio. Para buscar rápido guarda una copia del texto de tus correos en tu perfil de Thunderbird, y puedes desactivarlo. Los correos programados salen solo si Thunderbird está abierto.
 
-Antes de usarlo: esta es la primera versión pública, hecha por una persona con ayuda de un asistente de IA. Se usa a diario en Windows 11 con cuentas POP3, y se probó con correos inventados en Linux, con POP3 e IMAP. NO se ha probado en macOS ni con cuentas de Gmail, Outlook.com o Exchange. Envíate un correo de prueba antes de confiar en los envíos programados. Alemán, francés, portugués e italiano son traducciones automáticas.
+Antes de usarlo: esta es la primera versión pública, hecha por una persona con ayuda de un asistente de IA. Se usa a diario en Windows 11 con cuentas POP3, y se probó con correos inventados en Linux, con POP3 e IMAP. NO se ha probado en macOS ni con cuentas de Gmail, Outlook.com o Exchange. Envíate un correo de prueba antes de confiar en los envíos programados: en una de unas sesenta pruebas con una cuenta IMAP, un correo programado se perdió porque su borrador nunca llegó al servidor, y no se conoce la causa. Alemán, francés, portugués e italiano son traducciones automáticas.
 
 Código abierto: cualquiera puede revisar el código, avisar de un problema o corregir una traducción en GitHub. El enlace es la página principal de este complemento.
 
