@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2
+
+- Pictures inside a message keep their proportions when they are wider than the window.
+- An open message, and one being written, change between light and dark together with the rest of the window.
+- Messages with text colours of their own are shown on white, so that dark text is never lost on a dark page.
+
 ## 0.9.1
 
 First public version.

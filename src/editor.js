@@ -6,11 +6,10 @@ function createEditor({ label, onInput = () => {}, onFiles = () => {} }) {
   const frame = $("iframe", { class: "editor", sandbox: "allow-same-origin", title: label });
   let doc = null;
 
-  const viewStyle = dark => `
-    :root { color-scheme: ${dark ? "dark" : "light"}; background: ${dark ? "transparent" : "#fff"}; }
-    body { margin: 0; padding: 16px 24px; min-height: calc(100vh - 32px); outline: 0; overflow-wrap: anywhere;
-      font: 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: ${dark ? "#fff" : "#1b1b1b"}; }
-    img { max-width: 100%; height: auto; }
+  // The images keep their proportions without a change to the mail, which will be sent.
+  const viewStyle = coloured => `${pageStyle(coloured)}
+    body { margin: 0; padding: 16px 24px; min-height: calc(100vh - 32px); outline: 0; }
+    img { object-fit: contain; }
     img[src^="http" i], img[src^="//"] { display: none; }
     :root.folded :is(${QUOTES}) { display: none; }`;
 
@@ -25,10 +24,6 @@ function createEditor({ label, onInput = () => {}, onFiles = () => {} }) {
     own.querySelectorAll(QUOTES).forEach(e => e.remove());
     return own;
   }
-  // Text with colours of its own is shown on white, as whoever receives it will see it.
-  function isPlain(body) {
-    return !/color|background/i.test(withoutQuotes(body).outerHTML);
-  }
 
   const editor = {
     frame,
@@ -39,7 +34,7 @@ function createEditor({ label, onInput = () => {}, onFiles = () => {} }) {
       policy.httpEquiv = "Content-Security-Policy";
       policy.content = "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
       const style = source.createElement("style");
-      style.textContent = viewStyle(isDark() && isPlain(source.body));
+      style.textContent = viewStyle(hasColours(withoutQuotes(source.body)));
       for (const e of [policy, style]) e.dataset.nitido = "";
       source.head.prepend(policy);
       source.head.append(style);

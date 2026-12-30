@@ -1,5 +1,20 @@
 // The right side: a conversation, its messages and the ways to answer it.
-function htmlFrame(html, dark, allowRemote) {
+
+// An image that is wider than the window becomes smaller as a whole, even when the mail fixes its height.
+function keepProportions(doc) {
+  const root = doc.documentElement;
+  root.classList.add("nitido-measure");
+  const sizes = [...doc.images].map(i => [i, i.width, i.height]);
+  root.classList.remove("nitido-measure");
+  for (const [image, width, height] of sizes) {
+    if (!width || !height) continue;
+    if (!image.style.width && !image.hasAttribute("width")) image.style.width = width + "px";
+    image.style.aspectRatio = `${width} / ${height}`;
+    image.style.setProperty("height", "auto", "important");
+  }
+}
+
+function htmlFrame(html, allowRemote) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   doc.querySelectorAll("script, meta, link, base, iframe, object, embed, form").forEach(e => e.remove());
   const external = doc.querySelectorAll('img[src^="http" i], img[src^="//"]');
@@ -11,12 +26,14 @@ function htmlFrame(html, dark, allowRemote) {
   doc.querySelectorAll('img:not([src]), img[src=""], img[src^="cid:" i]').forEach(i => i.classList.add("nitido-hidden"));
   const quotes = doc.querySelectorAll("blockquote[type=cite], .gmail_quote, .moz-cite-prefix");
   quotes.forEach(q => q.classList.add("nitido-quote"));
-  const styled = /background|bgcolor/i.test(html);
+  const coloured = hasColours(doc.body);
   const css = doc.createElement("style");
-  // Mail that brings its own background keeps a white page; the rest follows the light or dark mode.
   css.textContent =
-    `:root{color-scheme:${dark && !styled ? "dark" : "light"}}html{background:${dark && !styled ? "transparent" : styled ? "#fff" : "transparent"}}` +
-    `body{margin:0;font:14px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:${dark && !styled ? "#fff" : "#1b1b1b"};overflow-wrap:anywhere}img{max-width:100%;height:auto}.nitido-hidden{display:none!important}.nitido-quote{display:none}.show-quotes .nitido-quote{display:revert}`;
+    pageStyle(coloured) +
+    // On a dark window, a white page needs a margin of its own.
+    (coloured ? "@media (prefers-color-scheme:dark){:root{padding:12px 16px}}" : "") +
+    "body{margin:0}.nitido-measure img{max-width:none!important}" +
+    ".nitido-hidden{display:none!important}.nitido-quote{display:none}:is(.show-quotes,.nitido-measure) .nitido-quote{display:revert}";
   const policy = doc.createElement("meta");
   policy.httpEquiv = "Content-Security-Policy";
   policy.content = `default-src 'none'; img-src data:${allowRemote ? " https: http:" : ""}; style-src 'unsafe-inline'`;
@@ -51,8 +68,10 @@ function htmlFrame(html, dark, allowRemote) {
     }
   };
   frame.addEventListener("load", () => {
+    keepProportions(frame.contentDocument);
     fit();
     new ResizeObserver(fit).observe(frame.parentElement);
+    frame.contentWindow.matchMedia("(prefers-color-scheme:dark)").addEventListener("change", fit);
     frame.contentDocument.addEventListener("click", e => {
       const a = e.target.closest?.("a[href], area[href]");
       if (!a) return;
@@ -81,7 +100,7 @@ async function fillMessage(m, el, showRemote) {
   }
   const out = [];
   if (b.html) {
-    const f = htmlFrame(b.html, isDark(), showRemote || m.mine || state.prefs.images.includes(m.from.email));
+    const f = htmlFrame(b.html, showRemote || m.mine || state.prefs.images.includes(m.from.email));
     if (f.remote)
       out.push(
         $(

@@ -31,8 +31,16 @@ const fold = s =>
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-// Light text means a dark theme, whichever way it was chosen.
-const isDark = () => Number(getComputedStyle(document.body).color.match(/\d+/)[0]) > 128;
+// Mail with colours of its own is shown on white, as its author saw it. The rest follows the light or dark mode.
+const COLOURED = '[style*="color" i], [style*="background" i], [bgcolor], [background], [color], [text]';
+const hasColours = body =>
+  body.matches(COLOURED) ||
+  !!body.querySelector(COLOURED) ||
+  [...body.ownerDocument.querySelectorAll("style")].some(s => /color|background/i.test(s.textContent));
+const pageStyle = coloured =>
+  `:root{color-scheme:${coloured ? "light" : "light dark"};background:${coloured ? "#fff" : "transparent"}}` +
+  `body{font:14px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:light-dark(#1b1b1b,#fff);overflow-wrap:anywhere}` +
+  "img{max-width:100%}";
 const size = n => (n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 const readAsDataUrl = file =>
   new Promise((resolve, reject) => {

@@ -18,7 +18,7 @@ A modern mail interface for Thunderbird. It is not affiliated with Mozilla or Th
 - **Invitations** show a card. Thunderbird's own invitation bar saves the event, in any calendar connected to it.
 - **Unsubscribe** opens the page the sender gives, or a message for you to send.
 - **Everything else in Thunderbird** opens from the menu: calendar, contacts, settings, and the classic menu bar with its filters and signatures.
-- English, Spanish, German, French, Portuguese and Italian, in the language of Thunderbird. Light and dark. Full keyboard use.
+- English, Spanish, German, French, Portuguese and Italian, in the language of Thunderbird. Light and dark, as the system or the theme of Thunderbird says. Full keyboard use.
 
 ## Before you use it
 
