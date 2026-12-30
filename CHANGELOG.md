@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.4
+
+- An update from the store waits until Thunderbird starts again, so it never closes Nítido or a message being written.
+
 ## 0.9.3
 
 Found in the review of 0.9.2:

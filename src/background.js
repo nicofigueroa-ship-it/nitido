@@ -143,6 +143,9 @@ messenger.runtime.onStartup.addListener(async () => {
   for (let i = 0; i < 60 && !(await classicWindows()).length; i++) await sleep(250);
   if (await isMain()) await openWindow();
 });
+// An update closes every window of Nítido, also one with a message half written. Thunderbird puts it off until it
+// starts again as long as someone listens here.
+messenger.runtime.onUpdateAvailable.addListener(() => {});
 // Starting Thunderbird again, or clicking a mail notification, opens a classic window: show Nítido instead.
 messenger.windows.onCreated.addListener(async w => {
   if (w.type !== "normal" || !(await isMain())) return;
