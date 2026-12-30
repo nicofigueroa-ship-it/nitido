@@ -4,6 +4,8 @@ Una interfaz de correo moderna para Thunderbird: conversaciones completas, busca
 
 A modern mail interface for Thunderbird. It is not affiliated with Mozilla or Thunderbird.
 
+**[Get it on addons.thunderbird.net](https://addons.thunderbird.net/thunderbird/addon/nitido-mail/)** · [Install / Instalar](#install) · [What was tested, and what was not](#before-you-use-it)
+
 ![Before: the classic view of Thunderbird. After: the same invented mail in Nítido](docs/screenshots/en-0-before-after.png)
 
 ## What it does
@@ -44,7 +46,13 @@ This is the first public version, made by one person with the help of an AI assi
 
 ## Install
 
-Requires Thunderbird 140 or later. Add-ons and Themes > gear > Install Add-on From File > `nitido.xpi`, then restart Thunderbird.
+Requires Thunderbird 140 or later.
+
+1. Download the file from [addons.thunderbird.net](https://addons.thunderbird.net/thunderbird/addon/nitido-mail/) or from the [latest release](https://github.com/nicofigueroa-ship-it/nitido/releases/latest). In Firefox, right-click the button and save the file: Firefox cannot install it.
+2. In Thunderbird: Add-ons and Themes > gear > Install Add-on From File, and choose the file.
+3. Restart Thunderbird.
+
+The page of the store says that Mozilla has not reviewed the add-on yet. It is waiting for that review.
 
 Nítido opens as the main window. "Back to classic view" returns to the usual one, and Settings can change it for good.
 
