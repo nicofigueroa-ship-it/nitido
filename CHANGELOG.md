@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.5
+
+- Choosing another signature removes scripts from it before it reaches the message, as already happened with the rest of the text.
+- Script attributes and links are removed too, from signatures and from quoted mail.
+
 ## 0.9.4
 
 - An update from the store waits until Thunderbird starts again, so it never closes Nítido or a message being written.

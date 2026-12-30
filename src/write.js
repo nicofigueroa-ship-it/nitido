@@ -167,7 +167,7 @@ function placeSignature(body, html) {
   if (!html) return old?.remove();
   const div = body.ownerDocument.createElement("div");
   div.className = "moz-signature";
-  div.innerHTML = html;
+  div.append(...ui.editor.parse(html));
   if (old) return old.replaceWith(div);
   const parts = [...body.children];
   const line = parts.findIndex(e => !e.matches(`${QUOTES}, .moz-forward-container`));

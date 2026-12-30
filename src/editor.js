@@ -18,6 +18,9 @@ function createEditor({ label, onInput = () => {}, onFiles = () => {} }) {
     source
       .querySelectorAll("script, base, iframe, object, embed, meta[http-equiv=refresh i], [data-nitido]")
       .forEach(e => e.remove());
+    for (const e of source.querySelectorAll("*"))
+      for (const { name, value } of [...e.attributes])
+        if (/^on/i.test(name) || /^\s*javascript:/i.test(value)) e.removeAttribute(name);
     return source;
   }
   function withoutQuotes(body) {
@@ -28,6 +31,8 @@ function createEditor({ label, onInput = () => {}, onFiles = () => {} }) {
 
   const editor = {
     frame,
+    // The nodes of a piece of HTML, without anything active. The body tag keeps its styles in place.
+    parse: html => [...clean(new DOMParser().parseFromString("<!DOCTYPE html><body>" + html, "text/html")).body.childNodes],
     // Shows a whole HTML document, or a piece of one.
     set(html) {
       const source = clean(new DOMParser().parseFromString(html, "text/html"));
