@@ -62,7 +62,7 @@ Nítido opens as the main window. "Back to classic view" returns to the usual on
     python3 tools/build.py   # builds dist/nitido.xpi and the two demos
     node tools/test.js       # grouping, search, reminders and invitations
 
-To release a version, change it in `src/manifest.json`, describe it in `CHANGELOG.md`, and push a tag such as `v0.9.3`. The release workflow tests it, publishes it here and sends it to addons.thunderbird.net with `tools/publish.py`.
+To release a version, describe it in `CHANGELOG.md` and change the number in `src/manifest.json`. Once that is in `main`, the release workflow tests it, publishes it here and sends it to addons.thunderbird.net with `tools/publish.py`.
 
 There is no build step for the code: the package holds `src/` as it is. `dist/demo.html` and `dist/demo-write.html` are the interface with invented mail, for a browser. The style is Prettier with `.prettierrc.json`.
 
