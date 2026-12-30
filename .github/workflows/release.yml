@@ -1,0 +1,38 @@
+# A tag such as v0.9.3 publishes that version here and sends it to addons.thunderbird.net.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  github:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag, the manifest and the changelog name the same version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$version" = "$(jq -r .version src/manifest.json)"
+          awk -v title="## $version" '/^## /{on = ($0 == title); next} on' CHANGELOG.md > notes.md
+          grep -q '^- ' notes.md
+      - run: node tools/test.js
+      - run: python3 tools/build.py
+      - name: Release on GitHub
+        run: gh release create "$GITHUB_REF_NAME" dist/nitido.xpi --title "Nítido ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+  # A job of its own, so that it can be repeated alone when the store does not answer.
+  store:
+    needs: github
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/build.py
+      - name: Send to addons.thunderbird.net
+        run: python3 tools/publish.py
+        env:
+          ATN_KEY: ${{ secrets.ATN_KEY }}
+          ATN_SECRET: ${{ secrets.ATN_SECRET }}

@@ -33,10 +33,10 @@ const fold = s =>
     .replace(/[\u0300-\u036f]/g, "");
 // Mail with colours of its own is shown on white, as its author saw it. The rest follows the light or dark mode.
 const COLOURED = '[style*="color" i], [style*="background" i], [bgcolor], [background], [color], [text]';
-const hasColours = body =>
-  body.matches(COLOURED) ||
-  !!body.querySelector(COLOURED) ||
-  [...body.ownerDocument.querySelectorAll("style")].some(s => /color|background/i.test(s.textContent));
+const hasColours = root =>
+  root.matches(COLOURED) ||
+  !!root.querySelector(COLOURED) ||
+  [...root.querySelectorAll("style")].some(s => /color|background/i.test(s.textContent));
 const pageStyle = coloured =>
   `:root{color-scheme:${coloured ? "light" : "light dark"};background:${coloured ? "#fff" : "transparent"}}` +
   `body{font:14px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:light-dark(#1b1b1b,#fff);overflow-wrap:anywhere}` +

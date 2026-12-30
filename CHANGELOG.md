@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.3
+
+Found in the review of 0.9.2:
+
+- Pictures keep their proportions also when their width is automatic, a percentage or set in a style sheet, when the window is resized, and when the message was closed while they loaded.
+- Large pictures have no empty bands in the window to write in.
+- The window to write in never opens too small to use.
+- A message with its background on the whole page is never shown as white text on white, and the colours of quoted mail no longer turn the window to write in white.
+
 ## 0.9.2
 
 - Pictures inside a message keep their proportions when they are wider than the window.

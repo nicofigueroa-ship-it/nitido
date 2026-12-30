@@ -10,6 +10,7 @@ function createEditor({ label, onInput = () => {}, onFiles = () => {} }) {
   const viewStyle = coloured => `${pageStyle(coloured)}
     body { margin: 0; padding: 16px 24px; min-height: calc(100vh - 32px); outline: 0; }
     img { object-fit: contain; }
+    img[width][height] { height: auto !important; }
     img[src^="http" i], img[src^="//"] { display: none; }
     :root.folded :is(${QUOTES}) { display: none; }`;
 

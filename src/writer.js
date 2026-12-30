@@ -33,7 +33,9 @@ async function openWriter(tab, again) {
   const w = await messenger.windows.create({
     type: "popup",
     url: `write.html?tab=${tab.id}${again ? "&again" : ""}`,
-    ...writeSize
+    // Some systems open a window tiny before it gets its size, and that size may have been the one kept.
+    width: Math.max(writeSize.width, 480),
+    height: Math.max(writeSize.height, 360)
   });
   await setWriting(tab.id, { windowId: w.id, nativeId: tab.windowId });
 }

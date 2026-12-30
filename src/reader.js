@@ -1,16 +1,16 @@
 // The right side: a conversation, its messages and the ways to answer it.
 
-// An image that is wider than the window becomes smaller as a whole, even when the mail fixes its height.
+// Mail can fix the height of an image while the window limits its width. The height gives way then.
+// Tiny images are only used as space, and keep the size the mail gives them.
 function keepProportions(doc) {
-  const root = doc.documentElement;
-  root.classList.add("nitido-measure");
-  const sizes = [...doc.images].map(i => [i, i.width, i.height]);
-  root.classList.remove("nitido-measure");
-  for (const [image, width, height] of sizes) {
-    if (!width || !height) continue;
-    if (!image.style.width && !image.hasAttribute("width")) image.style.width = width + "px";
-    image.style.aspectRatio = `${width} / ${height}`;
-    image.style.setProperty("height", "auto", "important");
+  for (const image of doc.images) {
+    const { width, height, naturalWidth, naturalHeight, style } = image;
+    if (!image.getClientRects().length || !width || !height || naturalWidth < 3 || naturalHeight < 3) continue;
+    if (doc.defaultView.getComputedStyle(image).objectFit !== "fill") continue;
+    const change = width / height / (naturalWidth / naturalHeight);
+    if (Math.abs(change - 1) < 0.02) continue;
+    if (change < 1) style.maxHeight = height + "px";
+    style.setProperty("height", "auto", "important");
   }
 }
 
@@ -26,14 +26,13 @@ function htmlFrame(html, allowRemote) {
   doc.querySelectorAll('img:not([src]), img[src=""], img[src^="cid:" i]').forEach(i => i.classList.add("nitido-hidden"));
   const quotes = doc.querySelectorAll("blockquote[type=cite], .gmail_quote, .moz-cite-prefix");
   quotes.forEach(q => q.classList.add("nitido-quote"));
-  const coloured = hasColours(doc.body);
+  const coloured = hasColours(doc.documentElement);
   const css = doc.createElement("style");
   css.textContent =
     pageStyle(coloured) +
     // On a dark window, a white page needs a margin of its own.
     (coloured ? "@media (prefers-color-scheme:dark){:root{padding:12px 16px}}" : "") +
-    "body{margin:0}.nitido-measure img{max-width:none!important}" +
-    ".nitido-hidden{display:none!important}.nitido-quote{display:none}:is(.show-quotes,.nitido-measure) .nitido-quote{display:revert}";
+    "body{margin:0}.nitido-hidden{display:none!important}.nitido-quote{display:none}.show-quotes .nitido-quote{display:revert}";
   const policy = doc.createElement("meta");
   policy.httpEquiv = "Content-Security-Policy";
   policy.content = `default-src 'none'; img-src data:${allowRemote ? " https: http:" : ""}; style-src 'unsafe-inline'`;
@@ -63,12 +62,12 @@ function htmlFrame(html, allowRemote) {
   const fit = () => {
     const d = frame.contentDocument;
     if (d?.body) {
+      keepProportions(d);
       frame.style.height = "0";
       frame.style.height = d.documentElement.scrollHeight + 2 + "px";
     }
   };
   frame.addEventListener("load", () => {
-    keepProportions(frame.contentDocument);
     fit();
     new ResizeObserver(fit).observe(frame.parentElement);
     frame.contentWindow.matchMedia("(prefers-color-scheme:dark)").addEventListener("change", fit);
